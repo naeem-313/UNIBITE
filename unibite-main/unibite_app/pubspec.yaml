@@ -1,0 +1,70 @@
+name: unibite_app
+description: "UNIbite — Smart Food Recommendation Mobile Application for University Students (FYP1, UniKL BIMD)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management / DI
+  provider: ^6.1.2
+
+  # Routing
+  go_router: ^14.6.1
+
+  # Networking
+  http: ^1.2.2
+
+  # Location & maps
+  geolocator: ^13.0.1
+  url_launcher: ^6.3.1
+
+  # Utilities
+  intl: ^0.20.1
+  google_fonts: ^8.1.0
+  flutter_svg: ^2.3.0
+
+  # Backend (Supabase)
+  supabase_flutter: ^2.9.1
+  image_picker: ^1.1.2
+
+  # Native Google sign-in (in-app account picker, no browser)
+  google_sign_in: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  image_path: "assets/logo/app_icon.png"
+  android: "ic_launcher"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/logo/app_icon_foreground.png"
+  ios: true
+  remove_alpha_ios: true
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/logo/
+    - assets/splash/
+    - assets/icons/
+    - assets/food/rm1_10/
+    - assets/food/rm10_20/
+    - assets/food/rm20_30/
