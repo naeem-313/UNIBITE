@@ -9,6 +9,7 @@ import 'data/repositories/moments_repository.dart';
 import 'data/services/local_food_service.dart';
 import 'data/services/location_service.dart';
 import 'ui/core/theme/app_theme.dart';
+import 'ui/core/settings/app_settings_view_model.dart';
 import 'ui/features/account/view_models/profile_view_model.dart';
 import 'ui/features/auth/view_models/auth_view_model.dart';
 import 'ui/features/home/view_models/home_view_model.dart';
@@ -38,6 +39,7 @@ class UnibiteApp extends StatelessWidget {
         Provider.value(value: authRepo),
         Provider.value(value: profileRepo),
         Provider.value(value: MomentsRepository()),
+        ChangeNotifierProvider(create: (_) => AppSettingsViewModel()),
         ChangeNotifierProvider(
           create: (_) => AuthViewModel(authRepository: authRepo),
         ),
@@ -85,12 +87,15 @@ class _AppRouterHostState extends State<_AppRouterHost> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    title: 'UNIbite',
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
-    darkTheme: AppTheme.dark(),
-    themeMode: ThemeMode.light,
-    routerConfig: _router,
-  );
+  Widget build(BuildContext context) {
+    final settings = context.watch<AppSettingsViewModel>();
+    return MaterialApp.router(
+      title: 'UNIbite',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: settings.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      routerConfig: _router,
+    );
+  }
 }
