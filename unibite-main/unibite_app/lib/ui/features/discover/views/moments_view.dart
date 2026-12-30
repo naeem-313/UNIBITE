@@ -213,7 +213,7 @@ class _MomentsViewState extends State<MomentsView> {
                 left: 0,
                 right: 0,
                 bottom: scale(15),
-                child: const UnibiteBottomNav(activeTab: UnibiteTab.home),
+                child: const UnibiteBottomNav(activeTab: UnibiteTab.moments),
               ),
             ],
           );

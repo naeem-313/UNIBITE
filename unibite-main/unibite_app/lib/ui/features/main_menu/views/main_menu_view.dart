@@ -60,9 +60,7 @@ class _MainMenuViewState extends State<MainMenuView> {
                   SliverToBoxAdapter(
                     child: _QuickFilterSection(scale: scale),
                   ),
-                  SliverToBoxAdapter(child: SizedBox(height: scale(14))),
-                  SliverToBoxAdapter(child: _ExploreFeatures(scale: scale)),
-                  SliverToBoxAdapter(child: SizedBox(height: scale(16))),
+                  SliverToBoxAdapter(child: SizedBox(height: scale(24))),
                   SliverToBoxAdapter(
                     child: _CategoriesAndRecommended(
                       scale: scale,
@@ -119,76 +117,6 @@ class _MainMenuViewState extends State<MainMenuView> {
 
   void _openFood(BuildContext context, FoodItem item) {
     context.push('/food/${item.id}', extra: item);
-  }
-}
-
-class _ExploreFeatures extends StatelessWidget {
-  const _ExploreFeatures({required this.scale});
-
-  final double Function(double) scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: scale(12)),
-      child: _FeatureCard(
-        scale: scale,
-        icon: Icons.auto_awesome_rounded,
-        title: 'Moments',
-        subtitle: 'Campus food finds',
-        color: const Color(0xFFD94632),
-        onTap: () => context.push('/moments'),
-      ),
-    );
-  }
-}
-
-class _FeatureCard extends StatelessWidget {
-  const _FeatureCard({
-    required this.scale,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-  });
-
-  final double Function(double) scale;
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      borderRadius: BorderRadius.circular(scale(18)),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(scale(18)),
-        child: Padding(
-          padding: EdgeInsets.all(scale(12)),
-          child: Row(
-            children: [
-              Icon(icon, color: Colors.white, size: scale(28)),
-              SizedBox(width: scale(8)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: scale(13))),
-                    SizedBox(height: scale(2)),
-                    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: .88), fontSize: scale(9))),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 
