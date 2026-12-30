@@ -112,7 +112,7 @@ class AuthInputField extends StatelessWidget {
       child: Container(
         height: 68,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: unibiteSurfaceColor(context),
           borderRadius: BorderRadius.circular(50),
           boxShadow: [
             BoxShadow(

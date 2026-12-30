@@ -127,6 +127,7 @@ class _HeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = unibiteIsDark(context);
     return SizedBox(
       height: scale(196),
       child: Stack(
@@ -142,11 +143,11 @@ class _HeroHeader extends StatelessWidget {
                 borderRadius: BorderRadius.all(
                   Radius.elliptical(scale(309), scale(156.5)),
                 ),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [unibiteOrange, unibiteBg],
-                  stops: [0.3099, 1.0],
+                  colors: [unibiteOrange, isDark ? unibiteDarkBg : unibiteBg],
+                  stops: const [0.3099, 1.0],
                 ),
               ),
             ),
@@ -210,7 +211,7 @@ class _SearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: unibiteSurfaceColor(context),
       borderRadius: BorderRadius.circular(50),
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.12),
@@ -266,7 +267,7 @@ class _QuickFilterSection extends StatelessWidget {
               fontWeight: FontWeight.w700,
               height: 22 / 20,
               letterSpacing: -0.08,
-              color: Colors.black,
+              color: unibitePrimaryTextColor(context),
             ),
           ),
           SizedBox(height: scale(6)),
@@ -394,7 +395,7 @@ class _CategoriesAndRecommended extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     height: 22 / 20,
                     letterSpacing: -0.08,
-                    color: Colors.black,
+                    color: unibitePrimaryTextColor(context),
                   ),
                 ),
                 SizedBox(height: scale(8)),
@@ -425,7 +426,7 @@ class _CategoriesAndRecommended extends StatelessWidget {
                       style: GoogleFonts.montserrat(
                         fontSize: scale(15),
                         fontWeight: FontWeight.w800,
-                        color: Colors.black,
+                        color: unibitePrimaryTextColor(context),
                       ),
                     ),
                   ),
@@ -447,7 +448,7 @@ class _CategoriesAndRecommended extends StatelessWidget {
                       fontSize: scale(11),
                       height: 22 / 11,
                       letterSpacing: -0.08,
-                      color: Colors.black,
+                      color: unibitePrimaryTextColor(context),
                     ),
                   ),
                 ),
@@ -540,7 +541,7 @@ class _RecommendedCard extends StatelessWidget {
       child: Container(
         height: scale(154),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: unibiteSurfaceColor(context),
           borderRadius: BorderRadius.circular(scale(24)),
           boxShadow: [
             BoxShadow(
@@ -603,7 +604,7 @@ class _RecommendedCard extends StatelessWidget {
                       fontSize: scale(12.5),
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.08,
-                      color: Colors.black,
+                      color: unibitePrimaryTextColor(context),
                     ),
                   ),
                   SizedBox(height: scale(1)),
@@ -685,7 +686,7 @@ class _HotDealsSection extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: scale(6)),
       padding: EdgeInsets.fromLTRB(scale(10), scale(18), scale(10), scale(22)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: unibiteSurfaceColor(context),
         borderRadius: BorderRadius.circular(scale(54)),
       ),
       child: Column(
@@ -705,7 +706,7 @@ class _HotDealsSection extends StatelessWidget {
                       style: GoogleFonts.montserrat(
                         fontSize: scale(18),
                         fontWeight: FontWeight.w700,
-                        color: Colors.black,
+                        color: unibitePrimaryTextColor(context),
                       ),
                     ),
                   ),
@@ -717,7 +718,7 @@ class _HotDealsSection extends StatelessWidget {
                     style: GoogleFonts.montserrat(
                       fontSize: scale(14),
                       fontWeight: FontWeight.w700,
-                      color: Colors.black,
+                      color: unibitePrimaryTextColor(context),
                     ),
                   ),
                 ),
@@ -802,7 +803,7 @@ class _HotDealCard extends StatelessWidget {
             style: GoogleFonts.montserrat(
               fontSize: scale(14),
               fontWeight: FontWeight.w700,
-              color: Colors.black,
+              color: unibitePrimaryTextColor(context),
             ),
           ),
           Text.rich(

@@ -143,15 +143,15 @@ class _AccountBody extends StatelessWidget {
                   leading: Container(
                     width: scale(28),
                     height: scale(28),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    decoration: BoxDecoration(
+                      color: unibiteSurfaceColor(context),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
                       child: Icon(
                         Icons.info,
                         size: scale(18),
-                        color: Colors.black,
+                        color: unibitePrimaryTextColor(context),
                       ),
                     ),
                   ),

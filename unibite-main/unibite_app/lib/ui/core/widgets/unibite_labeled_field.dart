@@ -35,7 +35,7 @@ class UnibiteLabeledField extends StatelessWidget {
         Container(
           height: scale(56),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: unibiteSurfaceColor(context),
             borderRadius: BorderRadius.circular(50),
             boxShadow: [
               BoxShadow(

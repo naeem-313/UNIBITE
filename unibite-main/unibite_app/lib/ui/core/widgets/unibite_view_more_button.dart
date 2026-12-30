@@ -12,7 +12,7 @@ class UnibiteViewMoreButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
     return Material(
-      color: Colors.white,
+      color: unibiteSurfaceColor(context),
       borderRadius: BorderRadius.circular(50),
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.1),

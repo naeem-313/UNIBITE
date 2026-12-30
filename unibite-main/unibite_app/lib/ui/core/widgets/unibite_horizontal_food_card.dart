@@ -26,7 +26,7 @@ class UnibiteHorizontalFoodCard extends StatelessWidget {
     final scale = UnibiteLayoutScope.of(context).scale;
     final orange = variant == HorizontalFoodCardVariant.orange;
     return Material(
-      color: orange ? unibiteOrange : Colors.white,
+      color: orange ? unibiteOrange : unibiteSurfaceColor(context),
       borderRadius: BorderRadius.circular(scale(18)),
       child: InkWell(
         onTap: onTap,
@@ -55,7 +55,7 @@ class UnibiteHorizontalFoodCard extends StatelessWidget {
                       style: GoogleFonts.montserrat(
                         fontSize: scale(17),
                         fontWeight: FontWeight.w800,
-                        color: Colors.black,
+                        color: unibitePrimaryTextColor(context),
                       ),
                     ),
                     SizedBox(height: scale(5)),
@@ -65,7 +65,11 @@ class UnibiteHorizontalFoodCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: scale(13),
-                        color: orange ? Colors.white : Colors.black54,
+                        color: orange
+                            ? Colors.white
+                            : unibitePrimaryTextColor(context).withValues(
+                                alpha: 0.68,
+                              ),
                       ),
                     ),
                     SizedBox(height: scale(4)),

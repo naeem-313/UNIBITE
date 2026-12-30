@@ -207,7 +207,7 @@ class _AvatarPicker extends StatelessWidget {
               width: scale(195),
               height: scale(195),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: unibiteSurfaceColor(context),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -227,7 +227,7 @@ class _AvatarPicker extends StatelessWidget {
                   ? Icon(
                       Icons.photo_camera_outlined,
                       size: scale(46),
-                      color: Colors.black87,
+                      color: unibitePrimaryTextColor(context),
                     )
                   : null,
             ),

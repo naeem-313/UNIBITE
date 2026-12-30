@@ -131,7 +131,7 @@ class _NewMomentViewState extends State<NewMomentView> {
                             height: scale(185),
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: unibiteSurfaceColor(context),
                               border: Border.all(
                                 color: const Color(0xFFE4DCCF),
                               ),
@@ -144,7 +144,7 @@ class _NewMomentViewState extends State<NewMomentView> {
                                       Icon(
                                         Icons.upload_rounded,
                                         size: scale(32),
-                                        color: Colors.black54,
+                                        color: unibitePrimaryTextColor(context).withValues(alpha: 0.7),
                                       ),
                                       SizedBox(height: scale(8)),
                                       Text(
@@ -152,7 +152,7 @@ class _NewMomentViewState extends State<NewMomentView> {
                                         style: GoogleFonts.montserrat(
                                           fontSize: scale(13),
                                           fontWeight: FontWeight.w700,
-                                          color: Colors.black54,
+                                          color: unibitePrimaryTextColor(context).withValues(alpha: 0.7),
                                         ),
                                       ),
                                       SizedBox(height: scale(4)),
@@ -160,7 +160,7 @@ class _NewMomentViewState extends State<NewMomentView> {
                                         'Choose a photo of your food',
                                         style: TextStyle(
                                           fontSize: scale(11),
-                                          color: Colors.black45,
+                                          color: unibitePrimaryTextColor(context).withValues(alpha: 0.6),
                                         ),
                                       ),
                                     ],
@@ -193,7 +193,7 @@ class _NewMomentViewState extends State<NewMomentView> {
                           decoration: InputDecoration(
                             hintText: 'Add your caption...',
                             filled: true,
-                            fillColor: Colors.white,
+                            fillColor: unibiteSurfaceColor(context),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(scale(18)),
                               borderSide: BorderSide.none,
@@ -216,7 +216,7 @@ class _NewMomentViewState extends State<NewMomentView> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: scale(10),
-                              color: Colors.black45,
+                              color: unibitePrimaryTextColor(context).withValues(alpha: 0.6),
                             ),
                           ),
                         ),

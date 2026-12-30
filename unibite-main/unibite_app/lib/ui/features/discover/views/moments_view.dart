@@ -83,7 +83,7 @@ class _MomentsViewState extends State<MomentsView> {
                         scale(14),
                         scale(5),
                       ),
-                      color: unibiteBg,
+                      color: unibiteCanvasColor(context),
                       child: SafeArea(
                         bottom: false,
                         child: Column(
@@ -110,7 +110,7 @@ class _MomentsViewState extends State<MomentsView> {
                                   style: GoogleFonts.montserrat(
                                     fontSize: scale(22),
                                     fontWeight: FontWeight.w800,
-                                    color: Colors.black,
+                                    color: unibitePrimaryTextColor(context),
                                   ),
                                 ),
                                 const Spacer(),
@@ -120,14 +120,14 @@ class _MomentsViewState extends State<MomentsView> {
                                   icon: Icon(
                                     Icons.add,
                                     size: scale(30),
-                                    color: Colors.black,
+                                    color: unibitePrimaryTextColor(context),
                                   ),
                                 ),
                               ],
                             ),
                             Container(
                               height: 1,
-                              color: Colors.black.withValues(alpha: 0.45),
+                              color: unibitePrimaryTextColor(context).withValues(alpha: 0.45),
                             ),
                           ],
                         ),
@@ -248,7 +248,9 @@ class _MomentCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Colors.black.withValues(alpha: 0.12)),
+          bottom: BorderSide(
+            color: unibitePrimaryTextColor(context).withValues(alpha: 0.12),
+          ),
         ),
       ),
       child: Column(
@@ -300,7 +302,7 @@ class _MomentCard extends StatelessWidget {
                       _timeLabel(post.createdAt),
                       style: TextStyle(
                         fontSize: scale(9),
-                        color: Colors.black54,
+                        color: unibitePrimaryTextColor(context).withValues(alpha: 0.65),
                       ),
                     ),
                   ],
@@ -311,7 +313,7 @@ class _MomentCard extends StatelessWidget {
                   child: Container(
                     padding: EdgeInsets.all(scale(6)),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: unibiteSurfaceColor(context),
                       borderRadius: BorderRadius.circular(scale(17)),
                     ),
                     child: Row(
@@ -321,7 +323,7 @@ class _MomentCard extends StatelessWidget {
                           child: Container(
                             width: scale(130),
                             height: scale(120),
-                            color: unibiteBg,
+                            color: unibiteCanvasColor(context),
                             child: Image.network(
                               post.imageUrl,
                               fit: BoxFit.contain,
@@ -381,7 +383,7 @@ class _MomentCard extends StatelessWidget {
                       scale(8),
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: unibiteSurfaceColor(context),
                       borderRadius: BorderRadius.circular(scale(17)),
                     ),
                     child: Column(

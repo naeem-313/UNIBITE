@@ -24,7 +24,9 @@ class UnibiteCategoryFoodCard extends StatelessWidget {
 
     Widget card = Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFE0E0E0), // Light grey base matching screenshot
+        color: unibiteIsDark(context)
+            ? unibiteDarkSurfaceRaised
+            : const Color(0xFFE0E0E0),
         borderRadius: BorderRadius.circular(scale(borderRadius)),
         boxShadow: [
           BoxShadow(
@@ -52,7 +54,9 @@ class UnibiteCategoryFoodCard extends StatelessWidget {
               horizontal: scale(8),
             ),
             decoration: BoxDecoration(
-              color: const Color(0xFFE0E0E0), // Bottom grey label box
+              color: unibiteIsDark(context)
+                  ? unibiteDarkSurfaceRaised
+                  : const Color(0xFFE0E0E0),
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(scale(borderRadius)),
                 bottomRight: Radius.circular(scale(borderRadius)),
@@ -64,7 +68,7 @@ class UnibiteCategoryFoodCard extends StatelessWidget {
               style: GoogleFonts.archivoBlack(
                 fontSize: scale(13),
                 height: 1.2,
-                color: Colors.black,
+                color: unibitePrimaryTextColor(context),
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

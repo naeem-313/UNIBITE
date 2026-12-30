@@ -11,11 +11,28 @@ const unibitePriceRed = unibiteDealRed;
 const unibiteSoftPink = Color(0xFFFAE2E2);
 const unibiteNavGray = Color(0xFFD9D9D9);
 const unibiteDarkBg = Color(0xFF211711);
+const unibiteDarkSurface = Color(0xFF33261C);
+const unibiteDarkSurfaceRaised = Color(0xFF3D2B1D);
 const unibiteFilterDarkBg = Color(0xFF211711);
 const unibiteFilterPillSelected = Color(0xFF6B493C);
 const unibiteFilterPillBg = Color(0xFF211711);
 const unibiteFilterCardBg = Color(0xFF2D201B);
 const unibiteDesignWidth = 440.0;
+
+bool unibiteIsDark(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark;
+
+Color unibiteCanvasColor(BuildContext context) =>
+    unibiteIsDark(context) ? unibiteDarkBg : unibiteBg;
+
+Color unibiteSurfaceColor(BuildContext context) =>
+    unibiteIsDark(context) ? unibiteDarkSurface : Colors.white;
+
+Color unibiteRaisedSurfaceColor(BuildContext context) =>
+    unibiteIsDark(context) ? unibiteDarkSurfaceRaised : Colors.white;
+
+Color unibitePrimaryTextColor(BuildContext context) =>
+    unibiteIsDark(context) ? Colors.white : Colors.black;
 
 class UnibiteLayoutScope {
   UnibiteLayoutScope._(this.canvasWidth);
@@ -46,11 +63,11 @@ class UnibiteCanvas extends StatelessWidget {
   const UnibiteCanvas({
     super.key,
     required this.child,
-    this.backgroundColor = unibiteBg,
+    this.backgroundColor,
   });
 
   final Widget child;
-  final Color backgroundColor;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -58,9 +75,10 @@ class UnibiteCanvas extends StatelessWidget {
     final isWide = size.width > unibiteDesignWidth;
     final canvasWidth = isWide ? unibiteDesignWidth : size.width;
     final scope = UnibiteLayoutScope._(canvasWidth);
+    final canvasColor = backgroundColor ?? unibiteCanvasColor(context);
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: canvasColor,
       body: Center(
         child: _UnibiteLayoutInherited(
           scope: scope,
@@ -68,7 +86,7 @@ class UnibiteCanvas extends StatelessWidget {
             width: canvasWidth,
             height: double.infinity,
             decoration: BoxDecoration(
-              color: backgroundColor,
+              color: canvasColor,
               boxShadow: isWide
                   ? [
                       BoxShadow(

@@ -18,7 +18,9 @@ class UnibiteBottomNav extends StatelessWidget {
         width: scale(346),
         height: scale(52),
         decoration: BoxDecoration(
-          color: unibiteNavGray,
+          color: unibiteIsDark(context)
+              ? unibiteDarkSurfaceRaised
+              : unibiteNavGray,
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(

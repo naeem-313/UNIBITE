@@ -67,7 +67,7 @@ class _HomeViewState extends State<HomeView> {
                 icon: const Icon(Icons.close),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: unibiteSurfaceColor(context),
               contentPadding: const EdgeInsets.symmetric(vertical: 0),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
             ),
