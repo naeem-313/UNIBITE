@@ -1,7 +1,7 @@
 enum PriceBand {
   rm1to10(min: 1, max: 10, label: 'RM 1 – 10', assetFolder: 'rm1_10'),
-  rm10to20(min: 10, max: 20, label: 'RM 10 – 20', assetFolder: 'rm10_20'),
-  rm20to30(min: 20, max: 30, label: 'RM 20 – 30', assetFolder: 'rm20_30');
+  rm10to20(min: 11, max: 20, label: 'RM 11 – 20', assetFolder: 'rm10_20'),
+  rm20to30(min: 21, max: 30, label: 'RM 21 – 30', assetFolder: 'rm20_30');
 
   const PriceBand({
     required this.min,
@@ -16,8 +16,8 @@ enum PriceBand {
   final String assetFolder;
 
   static PriceBand fromPrice(double price) {
-    if (price < 10) return PriceBand.rm1to10;
-    if (price < 20) return PriceBand.rm10to20;
+    if (price <= 10) return PriceBand.rm1to10;
+    if (price <= 20) return PriceBand.rm10to20;
     return PriceBand.rm20to30;
   }
 
