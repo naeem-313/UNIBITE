@@ -108,11 +108,6 @@ GoRouter buildRouter(AuthViewModel auth) {
         path: '/suggestions',
         builder: (context, _) => const SuggestionsView(),
       ),
-      GoRoute(path: '/moments', builder: (context, _) => const MomentsView()),
-      GoRoute(
-        path: '/moments/new',
-        builder: (context, _) => const NewMomentView(),
-      ),
       GoRoute(
         path: '/spin-wheel',
         builder: (context, _) => const SpinWheelView(),
