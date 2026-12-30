@@ -1,0 +1,52 @@
+name: Android customer APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'unibite-main/unibite_app/**'
+      - '.github/workflows/android-customer-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          cache-dependency-path: unibite-main/unibite_app/pubspec.lock
+
+      - name: Install Flutter dependencies
+        working-directory: unibite-main/unibite_app
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: unibite-main/unibite_app
+        run: flutter build apk --release
+
+      - name: Publish customer preview release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: customer-preview
+          target_commitish: main
+          name: UNIbite Android customer preview
+          body: Android APK for customer testing. Install the APK on an Android device to review the current app.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: unibite-main/unibite_app/build/app/outputs/flutter-apk/app-release.apk
