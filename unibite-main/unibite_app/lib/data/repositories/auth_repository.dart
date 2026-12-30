@@ -48,13 +48,29 @@ class AuthRepository {
   Future<bool> signInWithGoogle() async {
     _requireBackend();
 
-    // Web has no native picker — fall back to the redirect-based OAuth flow.
+    // Web sign-in uses Supabase's redirect flow and returns to the current app origin.
     if (kIsWeb) {
-      await SupabaseBootstrap.client.auth.signInWithOAuth(OAuthProvider.google);
+      await SupabaseBootstrap.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: '${Uri.base.origin}/home',
+      );
       return true;
     }
 
+    if (SupabaseConfig.googleWebClientId.isEmpty) {
+      throw const AuthException(
+        'Google sign-in is missing GOOGLE_WEB_CLIENT_ID.',
+      );
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        SupabaseConfig.googleIosClientId.isEmpty) {
+      throw const AuthException(
+        'Google sign-in on iOS needs GOOGLE_IOS_CLIENT_ID and its reversed URL scheme in Info.plist.',
+      );
+    }
+
     final googleSignIn = GoogleSignIn(
+      scopes: const ['email', 'profile'],
       serverClientId: SupabaseConfig.googleWebClientId,
       clientId: SupabaseConfig.googleIosClientId.isEmpty
           ? null
@@ -69,11 +85,15 @@ class AuthRepository {
     if (idToken == null) {
       throw const AuthException('Google sign-in failed: missing ID token.');
     }
+    final accessToken = auth.accessToken;
+    if (accessToken == null) {
+      throw const AuthException('Google sign-in failed: missing access token.');
+    }
 
     await SupabaseBootstrap.client.auth.signInWithIdToken(
       provider: OAuthProvider.google,
       idToken: idToken,
-      accessToken: auth.accessToken,
+      accessToken: accessToken,
     );
     return true;
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:unibite_app/ui/features/welcome/views/welcome_view.dart';
@@ -27,13 +28,14 @@ void main() {
     // Verify that the description text block is rendered
     expect(
       find.textContaining(
-        'UNIBITE IS A MOBILE APPLICATION DESIGNED FOR UNIVERSITY STUDENTS',
+        'UNIbite is a mobile application designed for university students',
       ),
       findsOneWidget,
     );
 
-    // Verify GET STARTED button
+    // Verify GET STARTED button and arrow
     expect(find.text('GET STARTED'), findsOneWidget);
+    expect(find.byType(SvgPicture), findsOneWidget);
 
     // Tap GET STARTED button
     await tester.tap(find.text('GET STARTED'));

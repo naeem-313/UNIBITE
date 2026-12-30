@@ -99,17 +99,6 @@ class _SignUpViewState extends State<SignUpView> {
           busy: auth.busy,
           onPressed: () => _submit(auth),
         ),
-        const SizedBox(height: 12),
-        AuthGoogleButton(
-          busy: auth.busy,
-          onPressed: auth.isBackendEnabled
-              ? () async {
-                  final ok = await auth.signInWithGoogle();
-                  if (!context.mounted) return;
-                  if (ok) context.go('/home');
-                }
-              : null,
-        ),
       ],
     );
   }

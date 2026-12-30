@@ -8,9 +8,9 @@
 class SupabaseConfig {
   // Defaults point at the UNIbite project; override with --dart-define if needed.
   // The publishable/anon key is safe to ship in a client app (RLS protects data).
-  static const _defaultUrl = 'https://stnuktujcpxyrqowjdcv.supabase.co';
+  static const _defaultUrl = 'https://lfzuzruoklfzdfibgqaw.supabase.co';
   static const _defaultAnonKey =
-      'sb_publishable_SbWbRZHK5s29_KRjPsm63A_KbFYT94N';
+      'sb_publishable_S6y1QFk7solqsajcNpbGAA_2Vp2Eru_';
 
   static const url = String.fromEnvironment(
     'SUPABASE_URL',

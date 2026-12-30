@@ -66,11 +66,12 @@ void main() {
       expect(find.text('Rating'), findsOneWidget);
       expect(find.text('4.5'), findsOneWidget);
 
-      // Verify Favorite toggle heart icon changes state
+      // Verify Favorite toggle heart icon changes state (detail button + bottom nav)
       expect(find.byIcon(Icons.favorite), findsOneWidget);
       await tester.tap(find.byIcon(Icons.favorite));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+      expect(find.byIcon(Icons.favorite), findsNothing);
+      expect(find.byIcon(Icons.favorite_border), findsNWidgets(2));
 
       // Tap on the back button at top-left
       final backBtn = find

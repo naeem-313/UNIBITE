@@ -50,10 +50,12 @@ class HomeViewModel extends ChangeNotifier {
       _origin = await _locationService.currentLocation();
       if (_category != null) {
         _items = await _foodRepository.getByCategory(_category!);
-      } else if (_origin == null) {
+      } else if (_selectedBand == null) {
+        // Browse and search need the full catalog; proximity filtering could
+        // hide valid matches before the user has entered a query.
+        _items = await _foodRepository.getAll();
+      } else if (_selectedBand != null) {
         _items = await _foodRepository.getByBand(_selectedBand);
-      } else {
-        _items = await _foodRepository.getNearby(_origin!, band: _selectedBand);
       }
     } catch (e) {
       _error = e.toString();

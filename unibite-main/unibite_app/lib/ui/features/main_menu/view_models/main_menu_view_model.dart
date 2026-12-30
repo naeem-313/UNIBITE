@@ -25,6 +25,10 @@ class MainMenuViewModel extends ChangeNotifier {
     'mixue_sundae',
   ];
 
+  static const recommendedIds = ['zus_americano', 'ayam_gepuk'];
+
+  static const hotDealIds = ['naan_cheese', 'chicken_chop'];
+
   static const categoryTiles = <MenuTile>[
     MenuTile(
       imageAsset: 'assets/food/rm1_10/kuih_muih.jpeg',
@@ -32,14 +36,14 @@ class MainMenuViewModel extends ChangeNotifier {
       category: FoodCategory.local,
     ),
     MenuTile(
-      imageAsset: 'assets/food/rm20_30/burger_set.jpeg',
-      foodId: 'burger_set',
-      category: FoodCategory.western,
-    ),
-    MenuTile(
       imageAsset: 'assets/food/rm10_20/zus_coffee_-_spanish_latte.jpeg',
       foodId: 'zus_spanish_latte',
       category: FoodCategory.drinks,
+    ),
+    MenuTile(
+      imageAsset: 'assets/food/rm20_30/burger_set.jpeg',
+      foodId: 'burger_set',
+      category: FoodCategory.western,
     ),
     MenuTile(
       imageAsset: 'assets/food/rm10_20/zuss_bread.jpeg',
@@ -54,12 +58,20 @@ class MainMenuViewModel extends ChangeNotifier {
   List<FoodItem> _suggestions = const [];
   List<FoodItem> get suggestions => _suggestions;
 
+  List<FoodItem> _recommended = const [];
+  List<FoodItem> get recommended => _recommended;
+
+  List<FoodItem> _hotDeals = const [];
+  List<FoodItem> get hotDeals => _hotDeals;
+
   Map<String, FoodItem> _byId = const {};
 
   Future<void> load() async {
     _loading = true;
     notifyListeners();
     _suggestions = await _foodRepository.getByIds(suggestionIds);
+    _recommended = await _foodRepository.getByIds(recommendedIds);
+    _hotDeals = await _foodRepository.getByIds(hotDealIds);
     final all = await _foodRepository.getAll();
     _byId = {for (final f in all) f.id: f};
     _loading = false;

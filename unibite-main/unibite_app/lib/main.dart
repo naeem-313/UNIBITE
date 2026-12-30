@@ -5,6 +5,7 @@ import 'core/bootstrap/supabase_bootstrap.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/food_repository.dart';
 import 'data/repositories/profile_repository.dart';
+import 'data/repositories/moments_repository.dart';
 import 'data/services/local_food_service.dart';
 import 'data/services/location_service.dart';
 import 'ui/core/theme/app_theme.dart';
@@ -36,6 +37,7 @@ class UnibiteApp extends StatelessWidget {
         Provider.value(value: foodRepo),
         Provider.value(value: authRepo),
         Provider.value(value: profileRepo),
+        Provider.value(value: MomentsRepository()),
         ChangeNotifierProvider(
           create: (_) => AuthViewModel(authRepository: authRepo),
         ),
@@ -58,15 +60,37 @@ class UnibiteApp extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final auth = context.watch<AuthViewModel>();
-          return MaterialApp.router(
-            title: 'UNIbite',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            routerConfig: buildRouter(auth),
-          );
+          return _AppRouterHost(auth: auth);
         },
       ),
     );
   }
+}
+
+class _AppRouterHost extends StatefulWidget {
+  const _AppRouterHost({required this.auth});
+  final AuthViewModel auth;
+
+  @override
+  State<_AppRouterHost> createState() => _AppRouterHostState();
+}
+
+class _AppRouterHostState extends State<_AppRouterHost> {
+  late final _router = buildRouter(widget.auth);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    title: 'UNIbite',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(),
+    darkTheme: AppTheme.dark(),
+    themeMode: ThemeMode.light,
+    routerConfig: _router,
+  );
 }

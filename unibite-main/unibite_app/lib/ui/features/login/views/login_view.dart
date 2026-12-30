@@ -50,7 +50,10 @@ class _LoginViewState extends State<LoginView> {
       title: 'Login',
       footer: TextButton(
         onPressed: () => context.go('/signup'),
-        child: const Text('New here? Create an account'),
+        child: const Text(
+          'New here? Create an account',
+          style: TextStyle(color: Color(0xFF17579D)),
+        ),
       ),
       children: [
         if (!auth.isBackendEnabled)
@@ -82,23 +85,6 @@ class _LoginViewState extends State<LoginView> {
           label: 'Login',
           busy: auth.busy,
           onPressed: () => _submit(auth),
-        ),
-        const SizedBox(height: 12),
-        AuthGoogleButton(
-          busy: auth.busy,
-          onPressed: auth.isBackendEnabled
-              ? () async {
-                  final ok = await auth.signInWithGoogle();
-                  if (!context.mounted) return;
-                  if (ok) {
-                    context.go('/home');
-                  } else if (auth.error != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(auth.error!)),
-                    );
-                  }
-                }
-              : null,
         ),
       ],
     );

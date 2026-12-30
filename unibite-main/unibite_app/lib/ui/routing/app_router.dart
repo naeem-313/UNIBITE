@@ -14,7 +14,10 @@ import '../features/account/views/profile_view.dart';
 import '../features/discover/views/favourites_view.dart';
 import '../features/discover/views/category_view.dart';
 import '../features/discover/views/hot_deals_view.dart';
+import '../features/discover/views/moments_view.dart';
+import '../features/discover/views/new_moment_view.dart';
 import '../features/discover/views/suggestions_view.dart';
+import '../features/discover/views/spin_wheel_view.dart';
 import '../features/filter/models/budget_meals_data.dart';
 import '../features/filter/views/budget_meals_view.dart';
 import '../features/filter/views/filter_budget_view.dart';
@@ -58,7 +61,13 @@ GoRouter buildRouter(AuthViewModel auth) {
       final signedIn = auth.isSignedIn;
 
       if (!signedIn && !_publicRoutes.contains(path)) return '/login';
-      if (signedIn && (path == '/login' || path == '/signup')) return '/home';
+      if (signedIn &&
+          (path == '/' ||
+              path == '/welcome' ||
+              path == '/login' ||
+              path == '/signup')) {
+        return '/home';
+      }
       return null;
     },
     routes: <RouteBase>[
@@ -96,6 +105,15 @@ GoRouter buildRouter(AuthViewModel auth) {
       GoRoute(
         path: '/suggestions',
         builder: (context, _) => const SuggestionsView(),
+      ),
+      GoRoute(path: '/moments', builder: (context, _) => const MomentsView()),
+      GoRoute(
+        path: '/moments/new',
+        builder: (context, _) => const NewMomentView(),
+      ),
+      GoRoute(
+        path: '/spin-wheel',
+        builder: (context, _) => const SpinWheelView(),
       ),
       GoRoute(
         path: '/local',

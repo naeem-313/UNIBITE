@@ -18,7 +18,7 @@ lib/
 ├── data/
 │   ├── models/         # API DTOs (FoodItemApi)
 │   ├── repositories/   # FoodRepository — single source of truth
-│   └── services/       # LocalFoodService, LocationService
+│   └── services/       # LocalFoodService fallback, Supabase-backed catalog, LocationService
 ├── domain/
 │   └── models/         # FoodItem, Vendor, GeoPoint, PriceBand
 └── ui/

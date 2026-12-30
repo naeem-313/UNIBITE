@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 const unibiteBg = Color(0xFFFFF5E5);
 const unibiteOrange = Color(0xFFFF9D14);
+const unibiteBlue = Color(0xFF17579D);
+const unibiteBlue90 = Color(0xE617579C);
+const unibiteRed = Color(0xFFDA2606);
+const unibiteDealRed = Color(0xFFD70000);
+const unibiteSoftPink = Color(0xFFFAE2E2);
+const unibiteNavGray = Color(0xFFD9D9D9);
 const unibiteDesignWidth = 440.0;
 
 class UnibiteLayoutScope {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/layout/unibite_layout.dart';
+
 /// Shared layout for login / sign-up screens (Figma-aligned).
 class AuthPageShell extends StatelessWidget {
   const AuthPageShell({
@@ -105,46 +107,43 @@ class AuthInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.fugazOne(color: Colors.white, fontSize: 18),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          height: 56,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(50),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          alignment: Alignment.center,
-          child: TextField(
-            key: fieldKey,
-            controller: controller,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            decoration: const InputDecoration(
-              border: InputBorder.none,
-              isDense: true,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Container(
+        height: 68,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(50),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-            style: GoogleFonts.fugazOne(
-              color: const Color(0xFF5953CE),
-              fontSize: 16,
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 26),
+        alignment: Alignment.center,
+        child: TextField(
+          key: fieldKey,
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            isDense: true,
+            hintText: label,
+            hintStyle: GoogleFonts.fugazOne(
+              color: unibiteNavGray,
+              fontSize: 20,
             ),
           ),
+          style: GoogleFonts.fugazOne(
+            color: const Color(0xFF5953CE),
+            fontSize: 18,
+          ),
         ),
-        const SizedBox(height: 16),
-      ],
+      ),
     );
   }
 }
@@ -173,7 +172,7 @@ class AuthPrimaryButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(50),
           child: Ink(
             decoration: BoxDecoration(
-              color: const Color(0xFFFF9D14),
+              color: unibiteBlue90,
               borderRadius: BorderRadius.circular(50),
             ),
             child: Center(
@@ -190,7 +189,7 @@ class AuthPrimaryButton extends StatelessWidget {
                       label,
                       style: GoogleFonts.fugazOne(
                         color: Colors.white,
-                        fontSize: 24,
+                        fontSize: 28,
                       ),
                     ),
             ),
@@ -201,36 +200,3 @@ class AuthPrimaryButton extends StatelessWidget {
   }
 }
 
-class AuthGoogleButton extends StatelessWidget {
-  const AuthGoogleButton({
-    super.key,
-    required this.onPressed,
-    this.busy = false,
-  });
-
-  final VoidCallback? onPressed;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: OutlinedButton.icon(
-        onPressed: busy ? null : onPressed,
-        icon: const Icon(Icons.g_mobiledata, size: 28, color: Colors.black87),
-        label: Text(
-          'Continue with Google',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700),
-        ),
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          side: BorderSide(color: Colors.black.withValues(alpha: 0.12)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
-          ),
-        ),
-      ),
-    );
-  }
-}

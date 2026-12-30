@@ -25,6 +25,15 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -41,11 +50,29 @@ class _HomeViewState extends State<HomeView> {
     final vm = widget.viewModel;
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/home'),
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go('/home')),
+        titleSpacing: 0,
+        title: Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: TextField(
+            controller: _searchController,
+            autofocus: true,
+            textInputAction: TextInputAction.search,
+            onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+            decoration: InputDecoration(
+              hintText: 'search for restaurant & food',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _query.isEmpty ? null : IconButton(
+                onPressed: () { _searchController.clear(); setState(() => _query = ''); },
+                icon: const Icon(Icons.close),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 0),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
+            ),
+          ),
         ),
-        title: Text(vm.category?.label ?? 'Browse'),
       ),
       body: ListenableBuilder(
         listenable: vm,
@@ -62,8 +89,10 @@ class _HomeViewState extends State<HomeView> {
                     onChanged: vm.setBand,
                   ),
                 ),
+              if (_query.isEmpty && !vm.isLoading)
+                SliverToBoxAdapter(child: _Suggestions(onSelect: (value) { _searchController.text = value; setState(() => _query = value.toLowerCase()); })),
               const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              _content(vm),
+              _content(context, vm, _query),
             ],
           ),
         ),
@@ -71,19 +100,50 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _content(HomeViewModel vm) {
+  Widget _content(BuildContext context, HomeViewModel vm, String query) {
     if (vm.isLoading) return const _Fill(child: CircularProgressIndicator());
     if (vm.error != null) return _Fill(child: Text(vm.error!));
-    if (vm.items.isEmpty) {
-      return const _Fill(child: Text('No food found in this range.'));
+    final items = vm.items.where((item) => query.isEmpty || item.name.toLowerCase().contains(query) || item.vendor.name.toLowerCase().contains(query) || item.tags.any((tag) => tag.toLowerCase().contains(query))).toList();
+    if (items.isEmpty) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.search_off_rounded, size: 54, color: Color(0xFF17579D)),
+                const SizedBox(height: 12),
+                Text(
+                  query.isEmpty ? 'No food found' : 'No food found for “$query”',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                const Text('Try another budget or browse all meals.', textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => vm.loadForBrowse(),
+                  icon: const Icon(Icons.restaurant_menu),
+                  label: const Text('Show all meals'),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/home'),
+                  child: const Text('Back to home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       sliver: SliverList.separated(
-        itemCount: vm.items.length,
+        itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
-          final item = vm.items[i];
+          final item = items[i];
           return FoodCard(
             item: item,
             distanceKm: vm.distanceTo(item),
@@ -91,6 +151,25 @@ class _HomeViewState extends State<HomeView> {
           );
         },
       ),
+    );
+  }
+}
+
+class _Suggestions extends StatelessWidget {
+  const _Suggestions({required this.onSelect});
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    const names = ['Nasi Lemak ayam', 'Chicken Chop', 'Ayam Gepuk'];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('You may want to search', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        for (final name in names)
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: ActionChip(avatar: const Icon(Icons.north_east, size: 18), label: Text(name), onPressed: () => onSelect(name))),
+      ]),
     );
   }
 }

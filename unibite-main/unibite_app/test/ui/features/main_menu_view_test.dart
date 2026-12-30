@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:unibite_app/data/repositories/food_repository.dart';
@@ -25,13 +24,19 @@ class MockMainMenuViewModel extends MainMenuViewModel {
   List<FoodItem> get suggestions => _mockSuggestions;
 
   @override
+  List<FoodItem> get recommended => _mockSuggestions.take(2).toList();
+
+  @override
+  List<FoodItem> get hotDeals => _mockSuggestions.take(2).toList();
+
+  @override
   Future<void> load() async {
     // Complete synchronously
   }
 }
 
 void main() {
-  testWidgets('MainMenuView renders with correct ellipse and bottom menu items', (
+  testWidgets('MainMenuView renders redesigned Figma sections and bottom nav', (
     tester,
   ) async {
     final foodRepository = FoodRepository(foodService: LocalFoodService());
@@ -53,7 +58,6 @@ void main() {
       suggestions: [mockFood, mockFood, mockFood, mockFood],
     );
 
-    // Setup router
     final router = GoRouter(
       initialLocation: '/home',
       routes: [
@@ -73,32 +77,25 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-
     await tester.pumpAndSettle();
 
-    // Verify CustomScrollView is present
     expect(find.byType(CustomScrollView), findsOneWidget);
-
-    // Verify search bar text exists
     expect(find.text('search for restaurant & food'), findsOneWidget);
+    expect(find.text('Quick Filter budget'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('RM1 - RM10'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Recommended'), findsNWidgets(2));
 
-    // Verify Section Titles exist
-    expect(find.text('Suggestions'), findsOneWidget);
-
-    // Scroll until 'Categories' is visible in the viewport
-    final categoriesTitle = find.text('Categories');
+    final hotDealsTitle = find.text('Hot Deals');
     await tester.scrollUntilVisible(
-      categoriesTitle,
+      hotDealsTitle,
       100.0,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(categoriesTitle, findsOneWidget);
+    expect(hotDealsTitle, findsOneWidget);
 
-    // Verify bottom navigation bar exists and has filter_alt_outlined funnel icon
-    expect(find.byType(SvgPicture), findsNWidgets(3));
-    // account circle checked above
-
-    await tester.tap(find.byType(SvgPicture).last);
+    await tester.tap(find.byIcon(Icons.account_circle_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Account Page'), findsOneWidget);
   });

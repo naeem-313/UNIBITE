@@ -34,6 +34,7 @@ class AuthViewModel extends ChangeNotifier {
     return _run(
       () =>
           _authRepository.signInWithPassword(email: email, password: password),
+      friendlyCredentialErrors: true,
     );
   }
 
@@ -90,7 +91,10 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> _run(Future<void> Function() action) async {
+  Future<bool> _run(
+    Future<void> Function() action, {
+    bool friendlyCredentialErrors = false,
+  }) async {
     if (!_authRepository.isBackendEnabled) {
       _error = 'Supabase is not configured. See docs/SUPABASE_SETUP.md';
       notifyListeners();
@@ -103,7 +107,12 @@ class AuthViewModel extends ChangeNotifier {
       await action();
       return true;
     } on AuthException catch (e) {
-      _error = e.message;
+      final message = e.message.toLowerCase();
+      _error = friendlyCredentialErrors &&
+              (message.contains('invalid login credentials') ||
+                  message.contains('invalid credentials'))
+          ? 'Credential error: the email or password is incorrect.'
+          : e.message;
       return false;
     } catch (e) {
       _error = e.toString();
