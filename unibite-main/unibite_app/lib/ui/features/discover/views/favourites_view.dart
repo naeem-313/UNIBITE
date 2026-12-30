@@ -80,6 +80,7 @@ class _FavouritesBody extends StatelessWidget {
               return UnibiteHorizontalFoodCard(
                 item: item,
                 variant: HorizontalFoodCardVariant.orange,
+                showDistance: true,
                 onTap: () => context.push('/food/${item.id}', extra: item),
               );
             },

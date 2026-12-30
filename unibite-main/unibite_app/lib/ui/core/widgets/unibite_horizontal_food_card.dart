@@ -12,11 +12,13 @@ class UnibiteHorizontalFoodCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.variant,
+    this.showDistance = false,
     this.onTap,
   });
 
   final FoodItem item;
   final HorizontalFoodCardVariant variant;
+  final bool showDistance;
   final VoidCallback? onTap;
 
   @override
@@ -36,12 +38,12 @@ class UnibiteHorizontalFoodCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(scale(13)),
                 child: SizedBox(
-                  width: scale(86),
-                  height: scale(78),
+                  width: scale(112),
+                  height: scale(112),
                   child: FoodImage(asset: item.imageAsset),
                 ),
               ),
-              SizedBox(width: scale(11)),
+              SizedBox(width: scale(12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +53,7 @@ class UnibiteHorizontalFoodCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.montserrat(
-                        fontSize: scale(13),
+                        fontSize: scale(17),
                         fontWeight: FontWeight.w800,
                         color: Colors.black,
                       ),
@@ -61,16 +63,39 @@ class UnibiteHorizontalFoodCard extends StatelessWidget {
                       item.vendor.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: scale(10), color: Colors.black54),
+                      style: TextStyle(
+                        fontSize: scale(13),
+                        color: orange ? Colors.white : Colors.black54,
+                      ),
                     ),
                     SizedBox(height: scale(4)),
-                    Text(
-                      'RM ${item.price.toStringAsFixed(2)}',
-                      style: GoogleFonts.montserrat(
-                        fontSize: scale(12),
-                        fontWeight: FontWeight.w800,
-                        color: unibiteRed,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          'RM ${item.price.toStringAsFixed(2)}',
+                          style: GoogleFonts.montserrat(
+                            fontSize: scale(15),
+                            fontWeight: FontWeight.w800,
+                            color: unibiteRed,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (showDistance) ...[
+                          Icon(
+                            Icons.restaurant,
+                            size: scale(13),
+                            color: Colors.black54,
+                          ),
+                          SizedBox(width: scale(3)),
+                          Text(
+                            '${item.distanceMeters}m',
+                            style: TextStyle(
+                              fontSize: scale(10),
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ],
                 ),

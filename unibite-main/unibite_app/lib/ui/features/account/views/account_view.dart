@@ -93,6 +93,11 @@ class _AccountBody extends StatelessWidget {
               children: [
                 UnibitePillButton(
                   label: 'Profile',
+                  leading: Icon(
+                    Icons.account_circle_outlined,
+                    size: scale(25),
+                    color: Colors.black,
+                  ),
                   onTap: () => context.push('/profile'),
                 ),
                 SizedBox(height: scale(14)),
@@ -155,16 +160,31 @@ class _AccountBody extends StatelessWidget {
                 SizedBox(height: scale(14)),
                 UnibitePillButton(
                   label: 'Term and Condition',
+                  leading: Icon(
+                    Icons.menu_book_outlined,
+                    size: scale(24),
+                    color: Colors.black,
+                  ),
                   onTap: () => context.push('/terms'),
                 ),
                 SizedBox(height: scale(14)),
                 UnibitePillButton(
                   label: 'Contact Us',
+                  leading: Icon(
+                    Icons.call_outlined,
+                    size: scale(24),
+                    color: Colors.black,
+                  ),
                   onTap: () => context.push('/contact_us'),
                 ),
                 SizedBox(height: scale(14)),
                 UnibitePillButton(
                   label: 'Logout',
+                  leading: Icon(
+                    Icons.logout,
+                    size: scale(24),
+                    color: Colors.black,
+                  ),
                   onTap: () async {
                     final auth = context.read<AuthViewModel?>();
                     if (auth != null) {

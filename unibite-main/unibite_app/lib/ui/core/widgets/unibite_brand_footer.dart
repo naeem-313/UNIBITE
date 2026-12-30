@@ -14,7 +14,7 @@ class UnibiteBrandFooter extends StatelessWidget {
       children: [
         Image.asset(
           'assets/logo/unibite_logo.png',
-          width: scale(200),
+          width: scale(105),
           fit: BoxFit.contain,
         ),
         SizedBox(height: scale(4)),
