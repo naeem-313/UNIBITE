@@ -278,14 +278,14 @@ class _QuickFilterSection extends StatelessWidget {
                 _FilterChipPill(
                   scale: scale,
                   label: 'All',
-                  onTap: () => context.push('/browse'),
+                  onTap: () => context.push('/filter'),
                 ),
                 SizedBox(width: scale(8)),
                 _FilterChipPill(
                   scale: scale,
                   label: 'RM1 - RM10',
                   onTap: () => context.push(
-                    '/budget_meals?band=${PriceBand.rm1to10.name}',
+                    '/filter?band=${PriceBand.rm1to10.name}',
                   ),
                 ),
                 SizedBox(width: scale(8)),
@@ -293,7 +293,7 @@ class _QuickFilterSection extends StatelessWidget {
                   scale: scale,
                   label: 'RM11 - RM20',
                   onTap: () => context.push(
-                    '/budget_meals?band=${PriceBand.rm10to20.name}',
+                    '/filter?band=${PriceBand.rm10to20.name}',
                   ),
                 ),
                 SizedBox(width: scale(8)),
@@ -301,7 +301,7 @@ class _QuickFilterSection extends StatelessWidget {
                   scale: scale,
                   label: 'RM21 - RM30',
                   onTap: () => context.push(
-                    '/budget_meals?band=${PriceBand.rm20to30.name}',
+                    '/filter?band=${PriceBand.rm20to30.name}',
                   ),
                 ),
               ],
