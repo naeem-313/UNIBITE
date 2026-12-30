@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../layout/unibite_layout.dart';
 
-enum UnibiteTab { none, filter, hot, home, favorite, account }
+enum UnibiteTab { none, filter, spinWheel, home, favorite, account }
 
 class UnibiteBottomNav extends StatelessWidget {
   const UnibiteBottomNav({super.key, required this.activeTab});
@@ -42,13 +42,13 @@ class UnibiteBottomNav extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: () => _go(context, UnibiteTab.hot),
+              onPressed: () => _go(context, UnibiteTab.spinWheel),
               icon: Icon(
-                activeTab == UnibiteTab.hot
+                activeTab == UnibiteTab.spinWheel
                     ? Icons.play_circle
                     : Icons.play_circle_outline,
                 size: scale(32),
-                color: _color(activeTab, UnibiteTab.hot),
+                color: _color(activeTab, UnibiteTab.spinWheel),
               ),
             ),
             IconButton(
@@ -96,7 +96,7 @@ class UnibiteBottomNav extends StatelessWidget {
     if (activeTab == tab) return;
     final path = switch (tab) {
       UnibiteTab.filter => '/filter',
-      UnibiteTab.hot => '/hot_deals',
+      UnibiteTab.spinWheel => '/spin-wheel',
       UnibiteTab.home => '/home',
       UnibiteTab.favorite => '/favourites',
       UnibiteTab.account => '/account',

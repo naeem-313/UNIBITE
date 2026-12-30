@@ -131,30 +131,13 @@ class _ExploreFeatures extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: scale(12)),
-      child: Row(
-        children: [
-          Expanded(
-            child: _FeatureCard(
-              scale: scale,
-              icon: Icons.casino_rounded,
-              title: 'Spin & Bite',
-              subtitle: 'Pick your next meal',
-              color: const Color(0xFF17579D),
-              onTap: () => context.push('/spin-wheel'),
-            ),
-          ),
-          SizedBox(width: scale(10)),
-          Expanded(
-            child: _FeatureCard(
-              scale: scale,
-              icon: Icons.auto_awesome_rounded,
-              title: 'Moments',
-              subtitle: 'Campus food finds',
-              color: const Color(0xFFD94632),
-              onTap: () => context.push('/moments'),
-            ),
-          ),
-        ],
+      child: _FeatureCard(
+        scale: scale,
+        icon: Icons.auto_awesome_rounded,
+        title: 'Moments',
+        subtitle: 'Campus food finds',
+        color: const Color(0xFFD94632),
+        onTap: () => context.push('/moments'),
       ),
     );
   }
