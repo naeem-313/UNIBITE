@@ -504,7 +504,21 @@ class _CategoriesAndRecommended extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                SizedBox(height: scale(6)),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onSeeMoreSuggestions,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: scale(4)),
+                    child: Text(
+                      'Recommended  ›',
+                      style: GoogleFonts.montserrat(
+                        fontSize: scale(15),
+                        fontWeight: FontWeight.w800,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
                 for (var i = 0; i < recommended.length && i < 2; i++) ...[
                   if (i > 0) SizedBox(height: scale(12)),
                   _RecommendedCard(
@@ -770,12 +784,19 @@ class _HotDealsSection extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Hot Deals',
-                  style: GoogleFonts.montserrat(
-                    fontSize: scale(18),
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onSeeMore,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: scale(4)),
+                    child: Text(
+                      'Hot Deals',
+                      style: GoogleFonts.montserrat(
+                        fontSize: scale(18),
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
+                    ),
                   ),
                 ),
                 GestureDetector(
