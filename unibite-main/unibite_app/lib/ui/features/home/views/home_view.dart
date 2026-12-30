@@ -86,10 +86,12 @@ class _HomeViewState extends State<HomeView> {
                 SliverToBoxAdapter(
                   child: PriceBandChipRow(
                     selected: vm.selectedBand,
-                    onChanged: vm.setBand,
+                    onChanged: (band) => context.push(
+                      band == null ? '/filter' : '/filter?band=${band.name}',
+                    ),
                   ),
                 ),
-              if (_query.isEmpty && !vm.isLoading)
+              if (_query.isEmpty && !vm.isLoading && vm.selectedBand == null)
                 SliverToBoxAdapter(child: _Suggestions(onSelect: (value) { _searchController.text = value; setState(() => _query = value.toLowerCase()); })),
               const SliverToBoxAdapter(child: SizedBox(height: 12)),
               _content(context, vm, _query),
