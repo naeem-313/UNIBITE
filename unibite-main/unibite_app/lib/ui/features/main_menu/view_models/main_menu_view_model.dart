@@ -71,4 +71,6 @@ class MainMenuViewModel extends ChangeNotifier {
     if (id == null) return null;
     return _byId[id];
   }
+
+  FoodItem? foodById(String id) => _byId[id];
 }

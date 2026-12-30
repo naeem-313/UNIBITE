@@ -43,12 +43,14 @@ class _SignUpViewState extends State<SignUpView> {
       return;
     }
 
-    final ok = await auth.signUp(
-      email: _email.text,
-      password: _password.text,
-      firstName: _firstName.text,
-      lastName: _lastName.text,
-    );
+    final ok = auth.isBackendEnabled
+        ? await auth.signUp(
+            email: _email.text,
+            password: _password.text,
+            firstName: _firstName.text,
+            lastName: _lastName.text,
+          )
+        : await auth.signInDemo();
     if (!mounted) return;
     if (ok) {
       context.go('/home');

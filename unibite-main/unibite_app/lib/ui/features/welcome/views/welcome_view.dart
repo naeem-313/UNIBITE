@@ -2,121 +2,95 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/layout/unibite_layout.dart';
+
 class WelcomeView extends StatelessWidget {
   const WelcomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF5E5),
+      backgroundColor: unibiteBg,
       body: Stack(
         children: [
-          // Full-bleed BFM News / Nasi Lemak background image (White rice in woven plate)
           Positioned.fill(
             child: Image.asset(
               'assets/food/rm1_10/nasi_lemak.jpeg',
               fit: BoxFit.cover,
             ),
           ),
-          // Bottom Rectangle 1 card matching exact Figma CSS
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
-            height: 315,
             child: Container(
-              color: const Color(0xFFFB9300).withValues(alpha: 0.70),
-              child: Stack(
-                children: [
-                  // App description text block matching exact Figma specifications
-                  Positioned(
-                    top: 45, // 686px - 641px = 45px from top of card
-                    left: 33, // Centered 374px block inside 440px container
-                    right: 33,
-                    height: 153,
-                    child: Center(
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        child: Text(
-                          'UNIBITE IS A MOBILE APPLICATION DESIGNED FOR UNIVERSITY STUDENTS TO EASILY FIND AFFORDABLE FOOD AROUND CAMPUS, HELPING THEM SAVE TIME, MANAGE THEIR BUDGET, AND MAKE QUICK DINING DECISIONS.',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.holtwoodOneSc(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            height: 1.64, // 23px line-height / 14px size
-                            letterSpacing: 0.0,
-                          ),
-                        ),
+              padding: const EdgeInsets.fromLTRB(26, 36, 26, 32),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFFE59A00).withValues(alpha: 0.78),
+                    const Color(0xFFD68900).withValues(alpha: 0.90),
+                  ],
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'UNIbite is a mobile application designed for university '
+                      'students to easily find affordable food around campus, '
+                      'helping them save time, manage their budget, and make '
+                      'quick dining decisions.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white,
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.45,
                       ),
                     ),
-                  ),
-                  // BUTTON START & Rectangle 2 matching exact Figma specifications
-                  Positioned(
-                    top: 239.64, // 880.64px - 641px = 239.64px from top of card
-                    left: 12,
-                    right: 12,
-                    height: 45.82,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () => context.go('/login'),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: Material(
+                        color: unibiteBlue,
                         borderRadius: BorderRadius.circular(50),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(
-                              alpha: 0.46,
-                            ), // rgba(255, 255, 255, 0.46)
-                            borderRadius: BorderRadius.circular(50),
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
+                        elevation: 3,
+                        shadowColor: Colors.black.withValues(alpha: 0.25),
+                        child: InkWell(
+                          onTap: () => context.go('/login'),
+                          borderRadius: BorderRadius.circular(50),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              // Centered GET STARTED Text matching exact specifications
+                              const SizedBox(width: 24),
                               Text(
                                 'GET STARTED',
-                                style: GoogleFonts.holtwoodOneSc(
+                                style: GoogleFonts.montserrat(
                                   color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w400,
-                                  height: 1.65, // 33px line-height / 20px size
-                                  letterSpacing: 0.0,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.6,
                                 ),
                               ),
-                              // Arrow 1 matching exact Figma coordinates
-                              Positioned(
-                                left:
-                                    297.71, // 309.71px - 12px button offset = 297.71px
-                                top:
-                                    22.91, // Centered vertically in 45.82px height
-                                child: Transform(
-                                  transform: Matrix4.identity()
-                                    ..setEntry(
-                                      0,
-                                      1,
-                                      0.01,
-                                    ), // transform: matrix(1, 0.01, 0, 1, 0, 0)
-                                  child: Container(
-                                    width: 45.12,
-                                    height: 0,
-                                    decoration: const BoxDecoration(
-                                      border: Border(
-                                        bottom: BorderSide(
-                                          color: Color(0xFFFFFCFC),
-                                          width: 2,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              const SizedBox(width: 22),
+                              const Icon(
+                                Icons.arrow_forward,
+                                color: Colors.white,
+                                size: 24,
                               ),
                             ],
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

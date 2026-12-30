@@ -63,13 +63,13 @@ class _LoginViewState extends State<LoginView> {
             ),
           ),
         AuthInputField(
-          label: 'Email',
+          label: 'username',
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
           fieldKey: const Key('email_field'),
         ),
         AuthInputField(
-          label: 'Password',
+          label: 'password',
           controller: _passwordController,
           obscureText: true,
           fieldKey: const Key('password_field'),
@@ -93,9 +93,9 @@ class _LoginViewState extends State<LoginView> {
                   if (ok) {
                     context.go('/home');
                   } else if (auth.error != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(auth.error!)),
-                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(auth.error!)));
                   }
                 }
               : null,

@@ -40,7 +40,7 @@ class _BudgetMealsBody extends StatelessWidget {
     final scale = UnibiteLayoutScope.of(context).scale;
 
     return UnibiteScreenShell(
-      activeTab: UnibiteTab.filter,
+      activeTab: UnibiteTab.none,
       title: 'BUDGET MEALS',
       onBack: () => context.pop(),
       child: CustomScrollView(

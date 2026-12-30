@@ -9,10 +9,12 @@ import '../../domain/models/price_band.dart';
 import '../features/account/views/account_view.dart';
 import '../features/account/views/contact_us_view.dart';
 import '../features/account/views/how_it_works_view.dart';
-import '../features/account/views/terms_view.dart';
 import '../features/account/views/profile_view.dart';
-import '../features/discover/views/favourites_view.dart';
+import '../features/account/views/terms_view.dart';
+import '../features/auth/view_models/auth_view_model.dart';
+import '../features/auth/views/sign_up_view.dart';
 import '../features/discover/views/category_view.dart';
+import '../features/discover/views/favourites_view.dart';
 import '../features/discover/views/hot_deals_view.dart';
 import '../features/discover/views/suggestions_view.dart';
 import '../features/filter/models/budget_meals_data.dart';
@@ -21,11 +23,13 @@ import '../features/filter/views/filter_budget_view.dart';
 import '../features/food_detail/views/food_detail_view.dart';
 import '../features/home/view_models/home_view_model.dart';
 import '../features/home/views/home_view.dart';
-import '../features/auth/view_models/auth_view_model.dart';
-import '../features/auth/views/sign_up_view.dart';
 import '../features/login/views/login_view.dart';
 import '../features/main_menu/view_models/main_menu_view_model.dart';
 import '../features/main_menu/views/main_menu_view.dart';
+import '../features/moments/views/moments_view.dart';
+import '../features/moments/views/new_moment_view.dart';
+import '../features/search/views/search_view.dart';
+import '../features/spinwheel/views/spinwheel_view.dart';
 import '../features/splash/views/splash_view.dart';
 import '../features/welcome/views/welcome_view.dart';
 
@@ -71,9 +75,15 @@ GoRouter buildRouter(AuthViewModel auth) {
         builder: (context, _) =>
             MainMenuView(viewModel: context.watch<MainMenuViewModel>()),
       ),
+      GoRoute(path: '/search', builder: (_, _) => const SearchView()),
+      GoRoute(path: '/spinwheel', builder: (_, _) => const SpinwheelView()),
+      GoRoute(path: '/moments', builder: (_, _) => const MomentsView()),
+      GoRoute(path: '/moments/new', builder: (_, _) => const NewMomentView()),
       GoRoute(
         path: '/filter',
-        builder: (context, _) => const FilterBudgetView(),
+        builder: (context, state) => FilterBudgetView(
+          initialBand: bandFromQuery(state.uri.queryParameters['band']),
+        ),
       ),
       GoRoute(
         path: '/budget_meals',

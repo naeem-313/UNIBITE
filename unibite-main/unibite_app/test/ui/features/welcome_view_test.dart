@@ -27,7 +27,7 @@ void main() {
     // Verify that the description text block is rendered
     expect(
       find.textContaining(
-        'UNIBITE IS A MOBILE APPLICATION DESIGNED FOR UNIVERSITY STUDENTS',
+        'UNIbite is a mobile application designed for university students',
       ),
       findsOneWidget,
     );

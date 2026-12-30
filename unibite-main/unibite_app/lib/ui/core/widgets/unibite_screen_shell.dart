@@ -6,8 +6,8 @@ import 'unibite_bottom_nav.dart';
 import 'unibite_header_background.dart';
 import 'unibite_screen_title.dart';
 
-/// Screen scaffold with a pinned header (back button + title) that stays put
-/// while [child] scrolls beneath it, plus the shared bottom nav.
+/// Screen scaffold with a pinned header (optional back button + title) that
+/// stays put while [child] scrolls beneath it, plus optional shared bottom nav.
 class UnibiteScreenShell extends StatelessWidget {
   const UnibiteScreenShell({
     super.key,
@@ -16,7 +16,10 @@ class UnibiteScreenShell extends StatelessWidget {
     required this.activeTab,
     this.onBack,
     this.background,
-    this.headerHeight = 280,
+    this.headerHeight = 260,
+    this.showBackButton = true,
+    this.showBottomNav = true,
+    this.showTitleUnderline = false,
   });
 
   final String title;
@@ -27,6 +30,9 @@ class UnibiteScreenShell extends StatelessWidget {
   /// Optional background behind the header; defaults to the orange ellipse.
   final Widget? background;
   final double headerHeight;
+  final bool showBackButton;
+  final bool showBottomNav;
+  final bool showTitleUnderline;
 
   @override
   Widget build(BuildContext context) {
@@ -41,27 +47,31 @@ class UnibiteScreenShell extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(left: scale(25), top: scale(15)),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: UnibiteBackButton(onTap: onBack),
-                    ),
-                  ),
-                  SizedBox(height: scale(20)),
-                  UnibiteScreenTitle(title),
+                  if (showBackButton)
+                    Padding(
+                      padding: EdgeInsets.only(left: scale(24), top: scale(14)),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: UnibiteBackButton(onTap: onBack),
+                      ),
+                    )
+                  else
+                    SizedBox(height: scale(58)),
+                  SizedBox(height: scale(12)),
+                  UnibiteScreenTitle(title, showUnderline: showTitleUnderline),
                 ],
               ),
             ),
             Expanded(child: child),
           ],
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 15,
-          child: UnibiteBottomNav(activeTab: activeTab),
-        ),
+        if (showBottomNav)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 15,
+            child: UnibiteBottomNav(activeTab: activeTab),
+          ),
       ],
     );
   }

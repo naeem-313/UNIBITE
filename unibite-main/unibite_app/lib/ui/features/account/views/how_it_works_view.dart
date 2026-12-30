@@ -25,8 +25,9 @@ class _HowItWorksBody extends StatelessWidget {
 
     return UnibiteScreenShell(
       activeTab: UnibiteTab.account,
-      title: 'HOW IT WORKS',
-      onBack: () => context.pop(),
+      title: 'How it works',
+      showBottomNav: false,
+      onBack: () => context.canPop() ? context.pop() : context.go('/account'),
       child: ListView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.fromLTRB(

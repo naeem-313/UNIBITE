@@ -33,8 +33,9 @@ class _ContactUsBody extends StatelessWidget {
     final scale = UnibiteLayoutScope.of(context).scale;
 
     return UnibiteScreenShell(
-      title: 'CONTACT US',
-      onBack: () => context.pop(),
+      title: 'Contact Us',
+      showBottomNav: false,
+      onBack: () => context.canPop() ? context.pop() : context.go('/account'),
       activeTab: UnibiteTab.account,
       child: ListView(
         physics: const BouncingScrollPhysics(),

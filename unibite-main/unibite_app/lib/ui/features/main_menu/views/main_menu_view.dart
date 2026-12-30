@@ -1,15 +1,12 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../../domain/models/food_category.dart';
 import '../../../../domain/models/food_item.dart';
 import '../../../core/layout/unibite_layout.dart';
 import '../../../core/widgets/food_image.dart';
 import '../../../core/widgets/unibite_bottom_nav.dart';
-import '../../../core/widgets/unibite_food_tile.dart';
 import '../view_models/main_menu_view_model.dart';
 
 class MainMenuView extends StatefulWidget {
@@ -44,89 +41,241 @@ class _MainMenuViewState extends State<MainMenuView> {
             );
           }
           final scale = UnibiteLayoutScope.of(context).scale;
-          final canvasWidth = UnibiteLayoutScope.of(context).canvasWidth;
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final headingColor = isDark ? Colors.white : Colors.black;
+
+          final recommended = _pickRecommended(vm);
+          final hotDeals = _pickHotDeals(vm);
+
           return Stack(
             children: [
               CustomScrollView(
                 physics: const BouncingScrollPhysics(),
                 slivers: [
-                  SliverToBoxAdapter(
-                    child: _HeroHeader(scale: scale, canvasWidth: canvasWidth),
-                  ),
-                  SliverToBoxAdapter(
-                    child: _SectionTitle('Suggestions', scale: scale),
-                  ),
-                  SliverToBoxAdapter(
-                    child: _ImageGrid(
-                      scale: scale,
-                      children: vm.suggestions
-                          .map(
-                            (f) => _FoodTile(
-                              image: f.imageAsset,
-                              onTap: () => _openFood(context, f),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
+                  SliverToBoxAdapter(child: _HeroHeader(scale: scale)),
+                  // Quick Filter budget
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.only(
-                        left: scale(6),
-                        right: scale(12),
-                        top: scale(4),
+                      padding: EdgeInsets.fromLTRB(
+                        scale(14),
+                        scale(8),
+                        scale(14),
+                        scale(6),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () => context.push('/suggestions'),
-                            child: Text(
-                              'See All..',
-                              style: _heading(context, scale(15)),
+                          Text(
+                            'Quick Filter budget',
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(19),
+                              fontWeight: FontWeight.w800,
+                              color: headingColor,
+                            ),
+                          ),
+                          SizedBox(height: scale(10)),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: Row(
+                              children: [
+                                _BudgetPill(
+                                  label: 'All',
+                                  onTap: () => context.push('/filter'),
+                                ),
+                                SizedBox(width: scale(8)),
+                                _BudgetPill(
+                                  label: 'RM1 - RM10',
+                                  onTap: () =>
+                                      context.push('/filter?band=rm1to10'),
+                                ),
+                                SizedBox(width: scale(8)),
+                                _BudgetPill(
+                                  label: 'RM11 - RM20',
+                                  onTap: () =>
+                                      context.push('/filter?band=rm10to20'),
+                                ),
+                                SizedBox(width: scale(8)),
+                                _BudgetPill(
+                                  label: 'RM21 - RM30',
+                                  onTap: () =>
+                                      context.push('/filter?band=rm20to30'),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
+                  // Categories (left) + Recommended cards (right)
                   SliverToBoxAdapter(
-                    child: _SectionTitle('Categories', scale: scale),
-                  ),
-                  SliverToBoxAdapter(
-                    child: _CategoryGrid(
-                      scale: scale,
-                      tiles: MainMenuViewModel.categoryTiles,
-                      labelFor: (t) => t.category?.label ?? '',
-                      onTap: (t) {
-                        final cat = t.category;
-                        if (cat != null) {
-                          if (cat == FoodCategory.local) {
-                            context.push('/local');
-                          } else if (cat == FoodCategory.western) {
-                            context.push('/western');
-                          } else if (cat == FoodCategory.drinks) {
-                            context.push('/drinks');
-                          } else if (cat == FoodCategory.breadDessert) {
-                            context.push('/bread_dessert');
-                          } else {
-                            context.push('/browse?category=${cat.name}');
-                          }
-                          return;
-                        }
-                        final food = vm.foodFor(t);
-                        if (food != null) _openFood(context, food);
-                      },
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        scale(14),
+                        scale(14),
+                        scale(14),
+                        scale(6),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Left column: Categories
+                          Expanded(
+                            flex: 46,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Categories',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: scale(19),
+                                    fontWeight: FontWeight.w800,
+                                    color: headingColor,
+                                  ),
+                                ),
+                                SizedBox(height: scale(10)),
+                                _CategoryBanner(
+                                  label: 'LOCAL',
+                                  imageAsset:
+                                      'assets/food/rm1_10/kuih_muih.jpeg',
+                                  onTap: () => context.push('/local'),
+                                ),
+                                SizedBox(height: scale(12)),
+                                _CategoryBanner(
+                                  label: 'DRINKS',
+                                  imageAsset:
+                                      'assets/food/rm10_20/zus_coffee_-_spanish_latte.jpeg',
+                                  onTap: () => context.push('/drinks'),
+                                ),
+                                SizedBox(height: scale(12)),
+                                _CategoryBanner(
+                                  label: 'WESTERN',
+                                  imageAsset:
+                                      'assets/food/rm20_30/burger_set.jpeg',
+                                  onTap: () => context.push('/western'),
+                                ),
+                                SizedBox(height: scale(12)),
+                                _CategoryBanner(
+                                  label: 'BREAD & DESSERT',
+                                  imageAsset:
+                                      'assets/food/rm10_20/zuss_bread.jpeg',
+                                  onTap: () => context.push('/bread_dessert'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: scale(12)),
+                          // Right column: Recommended cards + See more >
+                          Expanded(
+                            flex: 54,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                SizedBox(height: scale(6)),
+                                for (
+                                  int i = 0;
+                                  i < recommended.length;
+                                  i++
+                                ) ...[
+                                  _RecommendedCard(
+                                    item: recommended[i],
+                                    onTap: () =>
+                                        _openFood(context, recommended[i]),
+                                  ),
+                                  if (i < recommended.length - 1)
+                                    SizedBox(height: scale(12)),
+                                ],
+                                SizedBox(height: scale(6)),
+                                GestureDetector(
+                                  onTap: () => context.push('/suggestions'),
+                                  child: Text(
+                                    'See more >',
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: scale(12.5),
+                                      fontWeight: FontWeight.w800,
+                                      color: headingColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  SliverToBoxAdapter(child: SizedBox(height: scale(90))),
+                  // Bottom Hot Deals rounded white section
+                  SliverToBoxAdapter(
+                    child: Container(
+                      margin: EdgeInsets.fromLTRB(
+                        scale(8),
+                        scale(14),
+                        scale(8),
+                        scale(92),
+                      ),
+                      padding: EdgeInsets.fromLTRB(
+                        scale(12),
+                        scale(14),
+                        scale(12),
+                        scale(16),
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF2B2019) : Colors.white,
+                        borderRadius: BorderRadius.circular(scale(26)),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Hot Deals',
+                                style: GoogleFonts.montserrat(
+                                  fontSize: scale(19),
+                                  fontWeight: FontWeight.w800,
+                                  color: headingColor,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => context.push('/hot_deals'),
+                                child: Text(
+                                  'See more >',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: scale(13),
+                                    fontWeight: FontWeight.w800,
+                                    color: headingColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: scale(10)),
+                          Row(
+                            children: [
+                              for (int i = 0; i < hotDeals.length; i++) ...[
+                                Expanded(
+                                  child: _HotDealPreviewCard(
+                                    item: hotDeals[i],
+                                    onTap: () =>
+                                        _openFood(context, hotDeals[i]),
+                                  ),
+                                ),
+                                if (i == 0) SizedBox(width: scale(10)),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: scale(15),
-                child: const UnibiteBottomNav(activeTab: UnibiteTab.none),
+                child: const UnibiteBottomNav(activeTab: UnibiteTab.home),
               ),
             ],
           );
@@ -135,97 +284,133 @@ class _MainMenuViewState extends State<MainMenuView> {
     );
   }
 
+  List<FoodItem> _pickRecommended(MainMenuViewModel vm) {
+    final preferred = [
+      vm.foodById('zus_americano'),
+      vm.foodById('ayam_gepuk'),
+    ].whereType<FoodItem>().toList();
+    if (preferred.length == 2) return preferred;
+    return vm.suggestions.take(2).toList();
+  }
+
+  List<FoodItem> _pickHotDeals(MainMenuViewModel vm) {
+    final preferred = [
+      vm.foodById('naan_cheese'),
+      vm.foodById('chicken_chop'),
+    ].whereType<FoodItem>().toList();
+    if (preferred.length == 2) return preferred;
+    return vm.suggestions.take(2).toList();
+  }
+
   void _openFood(BuildContext context, FoodItem item) {
     context.push('/food/${item.id}', extra: item);
   }
-
-  static TextStyle _heading(BuildContext context, double size) =>
-      GoogleFonts.archivoBlack(
-        fontSize: size,
-        height: 22 / 20,
-        letterSpacing: -0.08,
-        color: Colors.black,
-      );
 }
 
 class _HeroHeader extends StatelessWidget {
-  const _HeroHeader({required this.scale, required this.canvasWidth});
+  const _HeroHeader({required this.scale});
 
   final double Function(double) scale;
-  final double canvasWidth;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
-      height: scale(196),
+      height: scale(186),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Top ellipse background
           Positioned(
             left: scale(-88),
             top: scale(-100),
             child: Container(
               width: scale(618),
-              height: scale(313),
+              height: scale(296),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.all(
-                  Radius.elliptical(scale(309), scale(156.5)),
+                  Radius.elliptical(scale(309), scale(148)),
                 ),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [unibiteOrange, unibiteBg],
-                  stops: [0.3099, 1.0],
+                  colors: [unibiteOrange, isDark ? unibiteDarkBg : unibiteBg],
+                  stops: const [0.35, 1.0],
                 ),
               ),
             ),
           ),
-          // Logo size and position
           Positioned(
-            left: scale(108),
-            top: scale(29),
+            left: scale(104),
+            top: scale(24),
             child: SizedBox(
-              width: scale(225),
-              height: scale(91),
+              width: scale(232),
+              height: scale(86),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Positioned(
                     left: 0,
-                    top: scale(4),
+                    top: scale(3),
                     child: ImageFiltered(
                       imageFilter: ImageFilter.blur(
-                        sigmaX: scale(4),
-                        sigmaY: scale(4),
+                        sigmaX: scale(3),
+                        sigmaY: scale(3),
                       ),
                       child: Image.asset(
                         'assets/logo/unibite_logo.png',
-                        width: scale(225),
-                        height: scale(91),
+                        width: scale(232),
+                        height: scale(86),
                         fit: BoxFit.contain,
-                        color: Colors.black.withValues(alpha: 0.25),
+                        color: Colors.black.withValues(alpha: 0.2),
                       ),
                     ),
                   ),
                   Image.asset(
                     'assets/logo/unibite_logo.png',
-                    width: scale(225),
-                    height: scale(91),
+                    width: scale(232),
+                    height: scale(86),
                     fit: BoxFit.contain,
                   ),
                 ],
               ),
             ),
           ),
-          // Search box absolute placement
           Positioned(
-            left: scale(44),
-            top: scale(126),
-            child: SizedBox(
-              width: scale(353),
-              height: scale(50),
-              child: _SearchBar(scale: scale),
+            left: scale(40),
+            right: scale(40),
+            top: scale(122),
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(50),
+              elevation: 3,
+              shadowColor: Colors.black.withValues(alpha: 0.16),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(50),
+                onTap: () => context.push('/search'),
+                child: SizedBox(
+                  height: scale(48),
+                  child: Row(
+                    children: [
+                      SizedBox(width: scale(16)),
+                      Icon(
+                        Icons.search,
+                        size: scale(24),
+                        color: Colors.black87,
+                      ),
+                      SizedBox(width: scale(10)),
+                      Expanded(
+                        child: Text(
+                          'search for restaurant & food',
+                          style: GoogleFonts.montserrat(
+                            fontSize: scale(15),
+                            color: Colors.black.withValues(alpha: 0.45),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -234,44 +419,33 @@ class _HeroHeader extends StatelessWidget {
   }
 }
 
-class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.scale});
+class _BudgetPill extends StatelessWidget {
+  const _BudgetPill({required this.label, required this.onTap});
 
-  final double Function(double) scale;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final scale = UnibiteLayoutScope.of(context).scale;
     return Material(
-      color: Colors.white,
+      color: unibiteBlue,
       borderRadius: BorderRadius.circular(50),
-      elevation: 3,
-      shadowColor: Colors.black.withValues(alpha: 0.2),
       child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(50),
-        onTap: () => context.push('/browse'),
-        child: SizedBox(
-          height: scale(50),
-          child: Row(
-            children: [
-              SizedBox(width: scale(14)),
-              SvgPicture.asset(
-                'assets/icons/search.svg',
-                width: scale(24),
-                height: scale(24),
-              ),
-              SizedBox(width: scale(12)),
-              Expanded(
-                child: Text(
-                  'search for restaurant & food',
-                  style: TextStyle(
-                    fontSize: scale(17),
-                    height: 22 / 17,
-                    letterSpacing: -0.08,
-                    color: Colors.black.withValues(alpha: 0.5),
-                  ),
-                ),
-              ),
-            ],
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: scale(14),
+            vertical: scale(9),
+          ),
+          child: Text(
+            label,
+            style: GoogleFonts.montserrat(
+              fontSize: scale(12),
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
         ),
       ),
@@ -279,166 +453,31 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text, {required this.scale});
-
-  final String text;
-  final double Function(double) scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(scale(12), scale(11), scale(12), scale(8)),
-      child: Text(text, style: _MainMenuViewState._heading(context, scale(20))),
-    );
-  }
-}
-
-Widget _gridChild(List<Widget> children, int index) =>
-    index < children.length ? children[index] : const SizedBox();
-
-class _ImageGrid extends StatelessWidget {
-  const _ImageGrid({required this.scale, required this.children});
-
-  final double Function(double) scale;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: scale(15)),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(child: _gridChild(children, 0)),
-              SizedBox(width: scale(12)),
-              Expanded(child: _gridChild(children, 1)),
-            ],
-          ),
-          SizedBox(height: scale(12)),
-          Row(
-            children: [
-              Expanded(child: _gridChild(children, 2)),
-              SizedBox(width: scale(12)),
-              Expanded(child: _gridChild(children, 3)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FoodTile extends StatelessWidget {
-  const _FoodTile({required this.image, this.onTap});
-
-  final String image;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return UnibiteFoodTile(
-      imageAsset: image,
-      onTap: onTap,
-      height: 137,
-      shadowColor: Colors.black.withValues(alpha: 0.25),
-      shadowOffset: const Offset(6, 4),
-      shadowBlurRadius: 4,
-    );
-  }
-}
-
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid({
-    required this.scale,
-    required this.tiles,
-    required this.labelFor,
-    required this.onTap,
-  });
-
-  final double Function(double) scale;
-  final List<MenuTile> tiles;
-  final String Function(MenuTile) labelFor;
-  final void Function(MenuTile) onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: scale(20)),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _CategoryTile(
-                  tile: tiles[0],
-                  label: labelFor(tiles[0]),
-                  onTap: () => onTap(tiles[0]),
-                ),
-              ),
-              SizedBox(width: scale(12)),
-              Expanded(
-                child: _CategoryTile(
-                  tile: tiles[1],
-                  label: labelFor(tiles[1]),
-                  onTap: () => onTap(tiles[1]),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: scale(15)),
-          Row(
-            children: [
-              Expanded(
-                child: _CategoryTile(
-                  tile: tiles[2],
-                  label: labelFor(tiles[2]),
-                  onTap: () => onTap(tiles[2]),
-                ),
-              ),
-              SizedBox(width: scale(12)),
-              Expanded(
-                child: _CategoryTile(
-                  tile: tiles[3],
-                  label: labelFor(tiles[3]),
-                  onTap: () => onTap(tiles[3]),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.tile,
+class _CategoryBanner extends StatelessWidget {
+  const _CategoryBanner({
     required this.label,
+    required this.imageAsset,
     required this.onTap,
   });
 
-  final MenuTile tile;
   final String label;
+  final String imageAsset;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
-    final h = scale(137);
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: h,
+        height: scale(58),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(scale(22)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              offset: Offset(scale(6), scale(4)),
-              blurRadius: scale(4),
+              color: Colors.black.withValues(alpha: 0.20),
+              offset: Offset(0, scale(3)),
+              blurRadius: scale(6),
             ),
           ],
         ),
@@ -447,19 +486,22 @@ class _CategoryTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              FoodImage(asset: tile.imageAsset),
-              Align(
-                alignment: Alignment.bottomCenter,
+              FoodImage(asset: imageAsset),
+              Container(color: Colors.black.withValues(alpha: 0.24)),
+              Center(
                 child: Padding(
-                  padding: EdgeInsets.only(bottom: scale(8)),
+                  padding: EdgeInsets.symmetric(horizontal: scale(6)),
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.archivoBlack(
-                      fontSize: scale(15),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.montserrat(
+                      fontSize: scale(14),
+                      fontWeight: FontWeight.w900,
                       color: Colors.white,
                       shadows: const [
-                        Shadow(color: Colors.black54, blurRadius: 6),
+                        Shadow(color: Colors.black87, blurRadius: 6),
                       ],
                     ),
                   ),
@@ -468,6 +510,185 @@ class _CategoryTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _RecommendedCard extends StatelessWidget {
+  const _RecommendedCard({required this.item, required this.onTap});
+
+  final FoodItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = UnibiteLayoutScope.of(context).scale;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF2B2019) : Colors.white,
+          borderRadius: BorderRadius.circular(scale(18)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: scale(96),
+              width: double.infinity,
+              child: FoodImage(asset: item.imageAsset),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                scale(8),
+                scale(4),
+                scale(8),
+                scale(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      'Recommended',
+                      style: GoogleFonts.montserrat(
+                        fontSize: scale(10.5),
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFC62828),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.montserrat(
+                      fontSize: scale(12.5),
+                      fontWeight: FontWeight.w800,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  SizedBox(height: scale(3)),
+                  Row(
+                    children: [
+                      Text(
+                        'Rm ${item.price.toStringAsFixed(2)}',
+                        style: GoogleFonts.montserrat(
+                          fontSize: scale(11.5),
+                          fontWeight: FontWeight.w800,
+                          color: unibitePriceRed,
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(
+                        Icons.star,
+                        size: scale(13),
+                        color: const Color(0xFFFFB300),
+                      ),
+                      SizedBox(width: scale(2)),
+                      Text(
+                        '${item.rating.toStringAsFixed(1)} Star Ratings',
+                        style: GoogleFonts.montserrat(
+                          fontSize: scale(9),
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFE5A000),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HotDealPreviewCard extends StatelessWidget {
+  const _HotDealPreviewCard({required this.item, required this.onTap});
+
+  final FoodItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = UnibiteLayoutScope.of(context).scale;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(scale(16)),
+            child: SizedBox(
+              height: scale(140),
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  FoodImage(asset: item.imageAsset),
+                  Positioned(
+                    top: scale(10),
+                    left: 0,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: scale(8),
+                        vertical: scale(3),
+                      ),
+                      decoration: BoxDecoration(
+                        color: unibiteShockingRed,
+                        borderRadius: BorderRadius.only(
+                          topRight: Radius.circular(scale(6)),
+                          bottomRight: Radius.circular(scale(6)),
+                        ),
+                      ),
+                      child: Text(
+                        'Shocking sales',
+                        style: GoogleFonts.montserrat(
+                          fontSize: scale(10),
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: scale(6)),
+          Text(
+            item.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.montserrat(
+              fontSize: scale(13.5),
+              fontWeight: FontWeight.w800,
+              color: isDark ? Colors.white : Colors.black,
+            ),
+          ),
+          Text(
+            'Rm ${item.price.toStringAsFixed(2)}',
+            style: GoogleFonts.montserrat(
+              fontSize: scale(13),
+              fontWeight: FontWeight.w800,
+              color: unibitePriceRed,
+            ),
+          ),
+        ],
       ),
     );
   }

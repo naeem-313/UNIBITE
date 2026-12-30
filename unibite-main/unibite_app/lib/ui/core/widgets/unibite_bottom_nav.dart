@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../layout/unibite_layout.dart';
 
-enum UnibiteTab { none, filter, hot, home, favorite, account }
+enum UnibiteTab { none, spinwheel, moments, home, favorite, account }
 
 class UnibiteBottomNav extends StatelessWidget {
   const UnibiteBottomNav({super.key, required this.activeTab});
@@ -14,16 +13,20 @@ class UnibiteBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barBg = isDark ? const Color(0xFF2E241E) : unibiteNavGray;
+    final iconColor = isDark ? Colors.white : Colors.black;
+
     return Center(
       child: Container(
         width: scale(346),
         height: scale(52),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: barBg,
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: Colors.black.withValues(alpha: 0.10),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -32,63 +35,55 @@ class UnibiteBottomNav extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            IconButton(
-              onPressed: () => _go(context, UnibiteTab.filter),
-              icon: SvgPicture.asset(
-                'assets/icons/filter.svg',
-                width: scale(29),
-                height: scale(27),
-                colorFilter: activeTab == UnibiteTab.filter
-                    ? const ColorFilter.mode(Colors.black, BlendMode.srcIn)
-                    : null,
-              ),
+            _NavIcon(
+              key: const Key('nav_spinwheel'),
+              icon: activeTab == UnibiteTab.spinwheel
+                  ? Icons.explore
+                  : Icons.explore_outlined,
+              size: scale(28),
+              color: iconColor,
+              active: activeTab == UnibiteTab.spinwheel,
+              onTap: () => _go(context, UnibiteTab.spinwheel),
             ),
-            IconButton(
-              onPressed: () => _go(context, UnibiteTab.hot),
-              icon: Image.asset(
-                'assets/icons/hot.png',
-                width: scale(38),
-                height: scale(38),
-                fit: BoxFit.contain,
-                color: _dim(activeTab, UnibiteTab.hot),
-                colorBlendMode: _dim(activeTab, UnibiteTab.hot) != null
-                    ? BlendMode.srcIn
-                    : null,
-              ),
+            _NavIcon(
+              key: const Key('nav_moments'),
+              icon: activeTab == UnibiteTab.moments
+                  ? Icons.play_circle_filled
+                  : Icons.play_circle_outline,
+              size: scale(28),
+              color: iconColor,
+              active: activeTab == UnibiteTab.moments,
+              onTap: () => _go(context, UnibiteTab.moments),
             ),
-            IconButton(
-              onPressed: () => _go(context, UnibiteTab.home),
-              icon: Icon(
-                activeTab == UnibiteTab.home ? Icons.home : Icons.home_outlined,
-                size: scale(33),
-                color: activeTab == UnibiteTab.home
-                    ? Colors.black
-                    : _dim(activeTab, UnibiteTab.home),
-              ),
+            _NavIcon(
+              key: const Key('nav_home'),
+              icon: activeTab == UnibiteTab.home
+                  ? Icons.home
+                  : Icons.home_outlined,
+              size: scale(30),
+              color: iconColor,
+              active: activeTab == UnibiteTab.home,
+              onTap: () => _go(context, UnibiteTab.home),
             ),
-            IconButton(
-              onPressed: () => _go(context, UnibiteTab.favorite),
-              icon: Image.asset(
-                'assets/icons/favorite.png',
-                width: scale(35),
-                height: scale(35),
-                fit: BoxFit.contain,
-                color: _dim(activeTab, UnibiteTab.favorite),
-                colorBlendMode: _dim(activeTab, UnibiteTab.favorite) != null
-                    ? BlendMode.srcIn
-                    : null,
-              ),
+            _NavIcon(
+              key: const Key('nav_favorite'),
+              icon: activeTab == UnibiteTab.favorite
+                  ? Icons.favorite
+                  : Icons.favorite_border,
+              size: scale(28),
+              color: iconColor,
+              active: activeTab == UnibiteTab.favorite,
+              onTap: () => _go(context, UnibiteTab.favorite),
             ),
-            IconButton(
-              onPressed: () => _go(context, UnibiteTab.account),
-              icon: SvgPicture.asset(
-                'assets/icons/account.svg',
-                width: scale(33),
-                height: scale(32),
-                colorFilter: activeTab == UnibiteTab.account
-                    ? const ColorFilter.mode(Colors.black, BlendMode.srcIn)
-                    : null,
-              ),
+            _NavIcon(
+              key: const Key('nav_account'),
+              icon: activeTab == UnibiteTab.account
+                  ? Icons.account_circle
+                  : Icons.account_circle_outlined,
+              size: scale(28),
+              color: iconColor,
+              active: activeTab == UnibiteTab.account,
+              onTap: () => _go(context, UnibiteTab.account),
             ),
           ],
         ),
@@ -96,21 +91,46 @@ class UnibiteBottomNav extends StatelessWidget {
     );
   }
 
-  Color? _dim(UnibiteTab current, UnibiteTab tab) {
-    if (current == UnibiteTab.none || current == tab) return null;
-    return Colors.black.withValues(alpha: 0.4);
-  }
-
   void _go(BuildContext context, UnibiteTab tab) {
     if (activeTab == tab) return;
     final path = switch (tab) {
-      UnibiteTab.filter => '/filter',
-      UnibiteTab.hot => '/hot_deals',
+      UnibiteTab.spinwheel => '/spinwheel',
+      UnibiteTab.moments => '/moments',
       UnibiteTab.home => '/home',
       UnibiteTab.favorite => '/favourites',
       UnibiteTab.account => '/account',
       UnibiteTab.none => '/home',
     };
-    context.push(path);
+    context.go(path);
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({
+    super.key,
+    required this.icon,
+    required this.size,
+    required this.color,
+    required this.active,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final double size;
+  final Color color;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onTap,
+      splashRadius: 22,
+      icon: Icon(
+        icon,
+        size: size,
+        color: active ? color : color.withValues(alpha: 0.85),
+      ),
+    );
   }
 }

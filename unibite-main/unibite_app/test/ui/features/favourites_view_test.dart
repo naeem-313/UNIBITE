@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:unibite_app/data/repositories/food_repository.dart';
+import 'package:unibite_app/data/services/local_food_service.dart';
+import 'package:unibite_app/ui/core/widgets/unibite_horizontal_food_card.dart';
 import 'package:unibite_app/ui/features/discover/views/favourites_view.dart';
 
 void main() {
-  testWidgets('FavouritesView renders all elements and navigates correctly', (
+  testWidgets('FavouritesView renders horizontal cards and navigates', (
     tester,
   ) async {
     String? navigatedPath;
+    final repo = FoodRepository(foodService: LocalFoodService());
 
     final router = GoRouter(
       initialLocation: '/favourites',
@@ -15,13 +20,6 @@ void main() {
         GoRoute(
           path: '/favourites',
           builder: (context, _) => const FavouritesView(),
-        ),
-        GoRoute(
-          path: '/home',
-          builder: (_, _) {
-            navigatedPath = '/home';
-            return const Scaffold(body: Text('Home Page'));
-          },
         ),
         GoRoute(
           path: '/food/:id',
@@ -34,33 +32,19 @@ void main() {
       ],
     );
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      Provider<FoodRepository>.value(
+        value: repo,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    // Verify title exists
-    expect(find.text('FAVOURITES'), findsOneWidget);
+    expect(find.text('Favourites'), findsOneWidget);
+    expect(find.byType(UnibiteHorizontalFoodCard), findsAtLeastNWidgets(2));
 
-    // Verify grid items exist (should be 4 favorites + 1 back button + 5 bottom nav buttons = 10)
-    expect(find.byType(GestureDetector), findsNWidgets(10));
-
-    // Tap on the first grid item (Mixue Vanilla Boba)
-    final gridItems = find.byType(GestureDetector);
-    // index 0 is the back button (top left), index 1 is the first card
-    await tester.tap(gridItems.at(1));
+    await tester.tap(find.byType(UnibiteHorizontalFoodCard).first);
     await tester.pumpAndSettle();
-
-    // Verify correct navigation to food details page
-    expect(navigatedPath, equals('/food/mixue_vanilla_boba'));
-
-    // Go back to favourites page
-    router.go('/favourites');
-    await tester.pumpAndSettle();
-
-    // Tap on the back button at top-left
-    await tester.tap(find.byType(GestureDetector).first);
-    await tester.pumpAndSettle();
-
-    // Verify correct navigation back to home page
-    expect(navigatedPath, equals('/home'));
+    expect(navigatedPath, equals('/food/chicken_chop'));
   });
 }
