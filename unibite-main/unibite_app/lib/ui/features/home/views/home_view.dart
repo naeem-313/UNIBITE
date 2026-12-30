@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../domain/models/food_category.dart';
+import '../../../core/layout/unibite_layout.dart';
 import '../../../core/widgets/food_card.dart';
 import '../../../core/widgets/price_band_chip_row.dart';
 import '../view_models/home_view_model.dart';
