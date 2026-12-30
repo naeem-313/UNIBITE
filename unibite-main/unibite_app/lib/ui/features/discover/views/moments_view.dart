@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/moments_repository.dart';
 import '../../../core/layout/unibite_layout.dart';
-import '../../../core/widgets/unibite_back_button.dart';
 import '../../../core/widgets/unibite_bottom_nav.dart';
 
 class MomentsView extends StatefulWidget {
@@ -82,7 +81,7 @@ class _MomentsViewState extends State<MomentsView> {
                         scale(22),
                         scale(18),
                         scale(14),
-                        scale(12),
+                        scale(5),
                       ),
                       color: unibiteBg,
                       child: SafeArea(
@@ -91,36 +90,44 @@ class _MomentsViewState extends State<MomentsView> {
                           children: [
                             Row(
                               children: [
-                                const UnibiteBackButton(),
+                                SizedBox(width: scale(42)),
                                 const Spacer(),
                                 Text(
                                   'Moments',
                                   style: GoogleFonts.montserrat(
-                                    fontSize: scale(20),
+                                    fontSize: scale(26),
                                     fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const Spacer(),
+                                SizedBox(width: scale(42)),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Text(
+                                  'For You',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: scale(22),
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.black,
                                   ),
                                 ),
                                 const Spacer(),
                                 IconButton(
                                   onPressed: () => context.push('/moments/new'),
-                                  icon: const Icon(
-                                    Icons.add_circle_outline,
-                                    color: unibiteBlue,
+                                  tooltip: 'Create a moment',
+                                  icon: Icon(
+                                    Icons.add,
+                                    size: scale(30),
+                                    color: Colors.black,
                                   ),
                                 ),
                               ],
                             ),
-                            SizedBox(height: scale(8)),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'For You',
-                                style: GoogleFonts.montserrat(
-                                  fontSize: scale(13),
-                                  fontWeight: FontWeight.w800,
-                                  color: unibiteBlue,
-                                ),
-                              ),
+                            Container(
+                              height: 1,
+                              color: Colors.black.withValues(alpha: 0.45),
                             ),
                           ],
                         ),
@@ -240,30 +247,15 @@ class _MomentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(scale(18)),
+        border: Border(
+          bottom: BorderSide(color: Colors.black.withValues(alpha: 0.12)),
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.network(
-            post.imageUrl,
-            width: double.infinity,
-            height: scale(190),
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => SizedBox(
-              height: scale(190),
-              child: const Center(child: Icon(Icons.broken_image_outlined)),
-            ),
-          ),
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              scale(13),
-              scale(10),
-              scale(10),
-              scale(7),
-            ),
+            padding: EdgeInsets.fromLTRB(scale(8), scale(8), scale(8), scale(6)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -284,12 +276,24 @@ class _MomentCard extends StatelessWidget {
                     ),
                     SizedBox(width: scale(8)),
                     Expanded(
-                      child: Text(
-                        post.authorName,
-                        style: GoogleFonts.montserrat(
-                          fontSize: scale(12),
-                          fontWeight: FontWeight.w800,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            post.authorName,
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(12),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            'Wrote a review',
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(10),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     Text(
@@ -301,33 +305,141 @@ class _MomentCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (post.caption.isNotEmpty) ...[
-                  SizedBox(height: scale(8)),
-                  Text(
-                    post.caption,
-                    style: GoogleFonts.montserrat(
-                      fontSize: scale(12),
-                      fontWeight: FontWeight.w600,
+                SizedBox(height: scale(8)),
+                Padding(
+                  padding: EdgeInsets.only(left: scale(34)),
+                  child: Container(
+                    padding: EdgeInsets.all(scale(6)),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(scale(17)),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(scale(14)),
+                          child: Container(
+                            width: scale(130),
+                            height: scale(120),
+                            color: unibiteBg,
+                            child: Image.network(
+                              post.imageUrl,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const Center(
+                                child: Icon(Icons.broken_image_outlined),
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: scale(10)),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Food photo',
+                                style: GoogleFonts.montserrat(
+                                  fontSize: scale(15),
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              SizedBox(height: scale(4)),
+                              Text(
+                                post.authorName,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: scale(11),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: scale(7)),
+                              Text(
+                                'Public post',
+                                style: GoogleFonts.montserrat(
+                                  fontSize: scale(11),
+                                  fontWeight: FontWeight.w700,
+                                  color: unibiteRed,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-                Row(
-                  children: [
-                    Icon(Icons.star, size: scale(15), color: unibiteOrange),
-                    SizedBox(width: scale(4)),
-                    Text('${post.likeCount}'),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: likeBusy ? null : onLike,
-                      icon: Icon(
-                        post.likedByMe ? Icons.favorite : Icons.favorite_border,
-                        size: scale(16),
-                        color: unibiteRed,
-                      ),
-                      label: Text(post.likedByMe ? 'Liked' : 'Like'),
-                    ),
-                  ],
                 ),
+                SizedBox(height: scale(4)),
+                Padding(
+                  padding: EdgeInsets.only(left: scale(34)),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.fromLTRB(
+                      scale(12),
+                      scale(9),
+                      scale(12),
+                      scale(8),
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(scale(17)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              post.likedByMe
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              size: scale(18),
+                              color: unibiteRed,
+                            ),
+                            SizedBox(width: scale(5)),
+                            Text(
+                              '${post.likeCount}',
+                              style: GoogleFonts.montserrat(
+                                fontSize: scale(13),
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const Spacer(),
+                            TextButton.icon(
+                              onPressed: likeBusy ? null : onLike,
+                              icon: Icon(
+                                post.likedByMe
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                size: scale(16),
+                                color: unibiteRed,
+                              ),
+                              label: Text(post.likedByMe ? 'Liked' : 'Like'),
+                            ),
+                          ],
+                        ),
+                        if (post.caption.isNotEmpty)
+                          Text(
+                            post.caption,
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(12),
+                              fontWeight: FontWeight.w500,
+                              height: 1.35,
+                            ),
+                          )
+                        else
+                          Text(
+                            'Shared a food photo',
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(12),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: scale(8)),
               ],
             ),
           ),

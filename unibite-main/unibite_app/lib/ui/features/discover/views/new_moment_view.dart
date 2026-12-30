@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/moments_repository.dart';
 import '../../../core/layout/unibite_layout.dart';
-import '../../../core/widgets/unibite_back_button.dart';
 
 class NewMomentView extends StatefulWidget {
   const NewMomentView({super.key});
@@ -88,12 +87,12 @@ class _NewMomentViewState extends State<NewMomentView> {
                   ),
                   child: Row(
                     children: [
-                      const UnibiteBackButton(),
+                      SizedBox(width: scale(42)),
                       const Spacer(),
                       Text(
                         'Moments',
                         style: GoogleFonts.montserrat(
-                          fontSize: scale(19),
+                          fontSize: scale(26),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
