@@ -251,7 +251,7 @@ class _MomentCard extends StatelessWidget {
             post.imageUrl,
             width: double.infinity,
             height: scale(190),
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
             errorBuilder: (_, _, _) => SizedBox(
               height: scale(190),
               child: const Center(child: Icon(Icons.broken_image_outlined)),
