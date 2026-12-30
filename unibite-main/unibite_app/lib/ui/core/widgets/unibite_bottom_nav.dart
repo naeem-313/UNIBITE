@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../layout/unibite_layout.dart';
 
-enum UnibiteTab { none, filter, spinWheel, home, favorite, moments, account }
+enum UnibiteTab { none, moments, spinWheel, home, favorite, account }
 
 class UnibiteBottomNav extends StatelessWidget {
   const UnibiteBottomNav({super.key, required this.activeTab});
@@ -15,7 +15,7 @@ class UnibiteBottomNav extends StatelessWidget {
     final scale = UnibiteLayoutScope.of(context).scale;
     return Center(
       child: Container(
-        width: scale(400),
+        width: scale(346),
         height: scale(52),
         decoration: BoxDecoration(
           color: unibiteNavGray,
@@ -32,13 +32,14 @@ class UnibiteBottomNav extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             IconButton(
-              onPressed: () => _go(context, UnibiteTab.filter),
+              tooltip: 'Moments',
+              onPressed: () => _go(context, UnibiteTab.moments),
               icon: Icon(
-                activeTab == UnibiteTab.filter
-                    ? Icons.explore
-                    : Icons.explore_outlined,
+                activeTab == UnibiteTab.moments
+                    ? Icons.photo_library
+                    : Icons.photo_library_outlined,
                 size: scale(32),
-                color: _color(activeTab, UnibiteTab.filter),
+                color: _color(activeTab, UnibiteTab.moments),
               ),
             ),
             IconButton(
@@ -70,17 +71,6 @@ class UnibiteBottomNav extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Moments',
-              onPressed: () => _go(context, UnibiteTab.moments),
-              icon: Icon(
-                activeTab == UnibiteTab.moments
-                    ? Icons.star
-                    : Icons.star_border,
-                size: scale(32),
-                color: _color(activeTab, UnibiteTab.moments),
-              ),
-            ),
-            IconButton(
               onPressed: () => _go(context, UnibiteTab.account),
               icon: Icon(
                 activeTab == UnibiteTab.account
@@ -106,11 +96,10 @@ class UnibiteBottomNav extends StatelessWidget {
   void _go(BuildContext context, UnibiteTab tab) {
     if (activeTab == tab) return;
     final path = switch (tab) {
-      UnibiteTab.filter => '/filter',
+      UnibiteTab.moments => '/moments',
       UnibiteTab.spinWheel => '/spin-wheel',
       UnibiteTab.home => '/home',
       UnibiteTab.favorite => '/favourites',
-      UnibiteTab.moments => '/moments',
       UnibiteTab.account => '/account',
       UnibiteTab.none => '/home',
     };
