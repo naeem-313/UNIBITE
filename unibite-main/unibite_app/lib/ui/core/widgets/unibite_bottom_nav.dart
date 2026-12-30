@@ -36,8 +36,8 @@ class UnibiteBottomNav extends StatelessWidget {
               onPressed: () => _go(context, UnibiteTab.moments),
               icon: Icon(
                 activeTab == UnibiteTab.moments
-                    ? Icons.photo_library
-                    : Icons.photo_library_outlined,
+                    ? Icons.explore
+                    : Icons.explore_outlined,
                 size: scale(32),
                 color: _color(activeTab, UnibiteTab.moments),
               ),
