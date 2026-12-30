@@ -18,7 +18,7 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
-    expect(find.text('HOW IT WORKS'), findsOneWidget);
+    expect(find.text('How it works'), findsOneWidget);
     expect(find.text('How UNIbite Works'), findsOneWidget);
     expect(find.text('Introduction'), findsOneWidget);
 

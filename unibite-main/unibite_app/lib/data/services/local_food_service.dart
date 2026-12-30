@@ -458,8 +458,8 @@ class LocalFoodService {
       lng: 101.6960,
       tags: ['malaysian', 'chicken', 'premium'],
       description:
-          'Lamb chop and grilled lamb is a Western-style dish made from lamb meat '
-          'that is seasoned and cooked on a grill or pan until tender and juicy.',
+          'A generous sharing box of golden crispy fried chicken pieces served '
+          'hot with signature spicy seasoning — great for group meals.',
       rating: 4.5,
       distanceMeters: 300,
     ),

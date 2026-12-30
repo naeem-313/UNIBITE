@@ -1,74 +1,161 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../data/repositories/food_repository.dart';
+import '../../../../domain/models/food_item.dart';
+import '../../../../domain/models/price_band.dart';
 import '../../../core/layout/unibite_layout.dart';
 import '../../../core/widgets/food_image.dart';
-import '../../../core/widgets/unibite_bottom_nav.dart';
-import '../../../core/widgets/unibite_screen_shell.dart';
+import '../../../core/widgets/unibite_back_button.dart';
 
-class FilterBudgetView extends StatelessWidget {
-  const FilterBudgetView({super.key});
+/// Dark-themed budget filter screen matching filter all / 1-10 / 11-20 / 21-30.
+class FilterBudgetView extends StatefulWidget {
+  const FilterBudgetView({super.key, this.initialBand});
+
+  final PriceBand? initialBand;
+
+  @override
+  State<FilterBudgetView> createState() => _FilterBudgetViewState();
+}
+
+class _FilterBudgetViewState extends State<FilterBudgetView> {
+  PriceBand? _selectedBand;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedBand = widget.initialBand;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return UnibiteCanvas(child: const _FilterBody());
+    return UnibiteCanvas(
+      backgroundColor: unibiteFilterDarkBg,
+      child: _FilterBody(
+        selectedBand: _selectedBand,
+        onSelectBand: (band) => setState(() => _selectedBand = band),
+      ),
+    );
   }
 }
 
 class _FilterBody extends StatelessWidget {
-  const _FilterBody();
+  const _FilterBody({required this.selectedBand, required this.onSelectBand});
+
+  final PriceBand? selectedBand;
+  final ValueChanged<PriceBand?> onSelectBand;
 
   @override
   Widget build(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
+    final repo = context.read<FoodRepository>();
 
-    return UnibiteScreenShell(
-      activeTab: UnibiteTab.filter,
-      title: 'FILTER BUDGET',
+    return SafeArea(
+      bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: scale(35)),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: scale(25)),
-            child: Text(
-              'Filter meals based on your budget',
-              style: GoogleFonts.inter(
-                fontSize: scale(16),
-                fontWeight: FontWeight.w900,
-                color: Colors.black,
-              ),
+            padding: EdgeInsets.fromLTRB(
+              scale(22),
+              scale(16),
+              scale(22),
+              scale(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UnibiteBackButton(
+                  onTap: () =>
+                      context.canPop() ? context.pop() : context.go('/home'),
+                ),
+                SizedBox(height: scale(18)),
+                Text(
+                  'Affordable bites near campus',
+                  style: GoogleFonts.montserrat(
+                    fontSize: scale(23),
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: scale(16)),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    children: [
+                      _FilterChipPill(
+                        label: 'All',
+                        selected: selectedBand == null,
+                        onTap: () => onSelectBand(null),
+                      ),
+                      SizedBox(width: scale(8)),
+                      _FilterChipPill(
+                        label: 'RM1 - RM10',
+                        selected: selectedBand == PriceBand.rm1to10,
+                        onTap: () => onSelectBand(PriceBand.rm1to10),
+                      ),
+                      SizedBox(width: scale(8)),
+                      _FilterChipPill(
+                        label: 'RM11 - RM20',
+                        selected: selectedBand == PriceBand.rm10to20,
+                        onTap: () => onSelectBand(PriceBand.rm10to20),
+                      ),
+                      SizedBox(width: scale(8)),
+                      _FilterChipPill(
+                        label: 'RM21 - RM30',
+                        selected: selectedBand == PriceBand.rm20to30,
+                        onTap: () => onSelectBand(PriceBand.rm20to30),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          SizedBox(height: scale(15)),
           Expanded(
-            child: ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.symmetric(horizontal: scale(25)),
-              children: [
-                _BudgetCard(
-                  imageAsset: 'assets/food/rm1_10/nasi_lemak_ayam.png',
-                  minText: 'RM 1',
-                  maxText: 'RM10',
-                  onTap: () => context.push('/budget_meals?band=rm1to10'),
-                ),
-                SizedBox(height: scale(20)),
-                _BudgetCard(
-                  imageAsset: 'assets/food/rm10_20/shawarma.jpeg',
-                  minText: 'RM 10',
-                  maxText: 'RM 20',
-                  onTap: () => context.push('/budget_meals?band=rm10to20'),
-                ),
-                SizedBox(height: scale(20)),
-                _BudgetCard(
-                  imageAsset: 'assets/food/rm20_30/lamb_chop.jpeg',
-                  minText: 'RM 20',
-                  maxText: 'RM 30',
-                  onTap: () => context.push('/budget_meals?band=rm20to30'),
-                ),
-                SizedBox(height: scale(100)),
-              ],
+            child: FutureBuilder<List<FoodItem>>(
+              future: repo.getByBand(selectedBand),
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: unibiteOrange),
+                  );
+                }
+                final items = snap.data ?? const [];
+                if (items.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'No meals in this budget range',
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white70,
+                        fontSize: scale(15),
+                      ),
+                    ),
+                  );
+                }
+                return ListView.separated(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    scale(14),
+                    scale(4),
+                    scale(14),
+                    scale(28),
+                  ),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => SizedBox(height: scale(12)),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return _DarkFoodCard(
+                      item: item,
+                      onTap: () =>
+                          context.push('/food/${item.id}', extra: item),
+                    );
+                  },
+                );
+              },
             ),
           ),
         ],
@@ -77,37 +164,49 @@ class _FilterBody extends StatelessWidget {
   }
 }
 
-class CurvedRightClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    path.lineTo(size.width - 30, 0);
-    path.quadraticBezierTo(
-      size.width,
-      size.height / 2,
-      size.width - 30,
-      size.height,
-    );
-    path.lineTo(0, size.height);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(CurvedRightClipper oldClipper) => false;
-}
-
-class _BudgetCard extends StatelessWidget {
-  const _BudgetCard({
-    required this.imageAsset,
-    required this.minText,
-    required this.maxText,
+class _FilterChipPill extends StatelessWidget {
+  const _FilterChipPill({
+    required this.label,
+    required this.selected,
     required this.onTap,
   });
 
-  final String imageAsset;
-  final String minText;
-  final String maxText;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = UnibiteLayoutScope.of(context).scale;
+    return Material(
+      color: selected ? unibiteFilterPillSelected : unibiteFilterPillBg,
+      borderRadius: BorderRadius.circular(50),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(50),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: scale(14),
+            vertical: scale(9),
+          ),
+          child: Text(
+            label,
+            style: GoogleFonts.montserrat(
+              fontSize: scale(12.5),
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DarkFoodCard extends StatelessWidget {
+  const _DarkFoodCard({required this.item, required this.onTap});
+
+  final FoodItem item;
   final VoidCallback onTap;
 
   @override
@@ -116,57 +215,80 @@ class _BudgetCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: scale(150),
+        height: scale(104),
         decoration: BoxDecoration(
-          color: const Color(0xFFD9D9D9),
-          borderRadius: BorderRadius.circular(scale(35)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              offset: Offset(0, scale(4)),
-              blurRadius: scale(8),
-            ),
-          ],
+          color: unibiteFilterCardBg,
+          borderRadius: BorderRadius.circular(scale(18)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Row(
           children: [
-            Expanded(
-              flex: 12,
-              child: ClipPath(
-                clipper: CurvedRightClipper(),
-                child: SizedBox.expand(child: FoodImage(asset: imageAsset)),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(scale(18)),
+              child: SizedBox(
+                width: scale(134),
+                height: scale(104),
+                child: FoodImage(asset: item.imageAsset),
               ),
             ),
             Expanded(
-              flex: 8,
-              child: Center(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  scale(14),
+                  scale(10),
+                  scale(14),
+                  scale(10),
+                ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      minText,
-                      style: GoogleFonts.archivoBlack(
-                        fontSize: scale(25),
-                        height: 1,
-                        color: Colors.black,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.montserrat(
+                            fontSize: scale(17),
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: scale(3)),
+                        Text(
+                          item.vendor.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.montserrat(
+                            fontSize: scale(13),
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      '-',
-                      style: GoogleFonts.archivoBlack(
-                        fontSize: scale(22),
-                        height: 1,
-                        color: Colors.black,
-                      ),
-                    ),
-                    Text(
-                      maxText,
-                      style: GoogleFonts.archivoBlack(
-                        fontSize: scale(25),
-                        height: 1,
-                        color: Colors.black,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Rm ${item.price.toStringAsFixed(2)}',
+                          style: GoogleFonts.montserrat(
+                            fontSize: scale(14.5),
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFFFF3D00),
+                          ),
+                        ),
+                        Text(
+                          _formatDist(item.distanceMeters),
+                          style: GoogleFonts.montserrat(
+                            fontSize: scale(13),
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -176,5 +298,14 @@ class _BudgetCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatDist(int meters) {
+    if (meters >= 1000) {
+      final km = meters / 1000;
+      if (km == km.toInt()) return '${km.toInt()} Km';
+      return '${km.toStringAsFixed(1)} Km';
+    }
+    return '$meters m';
   }
 }

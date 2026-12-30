@@ -25,8 +25,9 @@ class _TermsBody extends StatelessWidget {
 
     return UnibiteScreenShell(
       activeTab: UnibiteTab.account,
-      title: 'TERM &\nCONDITION',
-      onBack: () => context.pop(),
+      title: 'Term & Condition',
+      showBottomNav: false,
+      onBack: () => context.canPop() ? context.pop() : context.go('/account'),
       child: ListView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.fromLTRB(

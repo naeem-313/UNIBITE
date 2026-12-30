@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:unibite_app/data/repositories/food_repository.dart';
 import 'package:unibite_app/data/services/local_food_service.dart';
 import 'package:unibite_app/domain/models/food_category.dart';
-import 'package:unibite_app/ui/core/widgets/unibite_category_food_card.dart';
+import 'package:unibite_app/ui/core/widgets/unibite_horizontal_food_card.dart';
 import 'package:unibite_app/ui/features/discover/views/category_view.dart';
 
 void main() {
@@ -50,13 +50,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify title exists
-      expect(find.text('DRINKS'), findsOneWidget);
+      expect(find.text('Drinks'), findsOneWidget);
 
       // Verify category food cards exist
-      expect(find.byType(UnibiteCategoryFoodCard), findsAtLeastNWidgets(2));
+      expect(find.byType(UnibiteHorizontalFoodCard), findsAtLeastNWidgets(2));
 
-      // Tap on the first grid item (ZUS Americano)
-      await tester.tap(find.byType(UnibiteCategoryFoodCard).first);
+      // Tap on the first item (ZUS Americano)
+      await tester.tap(find.byType(UnibiteHorizontalFoodCard).first);
       await tester.pumpAndSettle();
 
       // Verify correct navigation to food details page

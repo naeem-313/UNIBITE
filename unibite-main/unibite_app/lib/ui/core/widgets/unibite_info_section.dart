@@ -18,10 +18,11 @@ class UnibiteInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
-    final bodyStyle = GoogleFonts.inter(
-      fontSize: scale(14),
-      height: 1.45,
-      color: Colors.black,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bodyStyle = GoogleFonts.montserrat(
+      fontSize: scale(13.5),
+      height: 1.48,
+      color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
     );
 
     return Column(
@@ -29,8 +30,9 @@ class UnibiteInfoSection extends StatelessWidget {
       children: [
         Text(
           heading,
-          style: GoogleFonts.archivoBlack(
+          style: GoogleFonts.montserrat(
             fontSize: scale(15),
+            fontWeight: FontWeight.w800,
             color: unibiteOrange,
           ),
         ),

@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:unibite_app/data/repositories/food_repository.dart';
+import 'package:unibite_app/data/services/local_food_service.dart';
+import 'package:unibite_app/ui/core/widgets/unibite_horizontal_food_card.dart';
 import 'package:unibite_app/ui/features/discover/views/suggestions_view.dart';
 
 void main() {
-  testWidgets('SuggestionsView renders all elements and navigates correctly', (
+  testWidgets('SuggestionsView renders Recommended cards and navigates', (
     tester,
   ) async {
     String? navigatedPath;
+    final repo = FoodRepository(foodService: LocalFoodService());
 
     final router = GoRouter(
       initialLocation: '/suggestions',
@@ -34,37 +39,27 @@ void main() {
       ],
     );
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    await tester.pumpAndSettle();
-
-    // Verify title and subtitle exist
-    expect(find.text('SUGGESTIONS'), findsOneWidget);
-    expect(
-      find.text('Suggestions Food you might love to see..'),
-      findsOneWidget,
+    await tester.pumpWidget(
+      Provider<FoodRepository>.value(
+        value: repo,
+        child: MaterialApp.router(routerConfig: router),
+      ),
     );
-
-    // Verify grid items exist (should be 8 suggestions, 4 built in 800x600 viewport + 1 back button + 5 bottom nav buttons = 10)
-    expect(find.byType(GestureDetector), findsNWidgets(10));
-
-    // Tap on the first grid item (Nasi Kandar)
-    final gridItems = find.byType(GestureDetector);
-    // index 0 is the back button (top left), index 1 is the first card
-    await tester.tap(gridItems.at(1));
     await tester.pumpAndSettle();
 
-    // Verify correct navigation to food details page
-    expect(navigatedPath, equals('/food/nasi_kandar'));
+    expect(find.text('Recommended'), findsOneWidget);
+    expect(find.text('Suggestions You Might Love!'), findsOneWidget);
+    expect(find.byType(UnibiteHorizontalFoodCard), findsAtLeastNWidgets(2));
 
-    // Go back to suggestions page
+    await tester.tap(find.byType(UnibiteHorizontalFoodCard).first);
+    await tester.pumpAndSettle();
+    expect(navigatedPath, equals('/food/nasi_lemak'));
+
     router.go('/suggestions');
     await tester.pumpAndSettle();
 
-    // Tap on the back button at top-left
     await tester.tap(find.byType(GestureDetector).first);
     await tester.pumpAndSettle();
-
-    // Verify correct navigation back to home page
     expect(navigatedPath, equals('/home'));
   });
 }

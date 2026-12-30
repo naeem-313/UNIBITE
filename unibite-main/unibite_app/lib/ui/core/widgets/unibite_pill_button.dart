@@ -8,38 +8,57 @@ class UnibitePillButton extends StatelessWidget {
     super.key,
     required this.label,
     this.leading,
+    this.trailing,
     this.onTap,
+    this.color = unibiteOrange,
+    this.textColor = Colors.black,
+    this.centered = false,
   });
 
   final String label;
   final Widget? leading;
+  final Widget? trailing;
   final VoidCallback? onTap;
+  final Color color;
+  final Color textColor;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
     return Material(
-      color: const Color(0xFFE8E8E8),
+      color: color,
       borderRadius: BorderRadius.circular(50),
-      elevation: 2,
-      shadowColor: Colors.black.withValues(alpha: 0.15),
+      elevation: 3,
+      shadowColor: Colors.black.withValues(alpha: 0.22),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(50),
-        child: SizedBox(
-          height: scale(56),
+        child: Container(
+          height: scale(52),
+          padding: EdgeInsets.symmetric(horizontal: scale(22)),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: centered
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
             children: [
-              if (leading != null) ...[leading!, SizedBox(width: scale(8))],
-              Text(
-                label,
-                style: GoogleFonts.inter(
-                  fontSize: scale(18),
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
+              if (leading != null) ...[
+                leading!,
+                SizedBox(width: scale(12)),
+              ] else if (!centered)
+                SizedBox(width: scale(48)),
+              Expanded(
+                flex: centered ? 0 : 1,
+                child: Text(
+                  label,
+                  style: GoogleFonts.montserrat(
+                    fontSize: scale(18),
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
                 ),
               ),
+              if (trailing != null) ...[SizedBox(width: scale(8)), trailing!],
             ],
           ),
         ),

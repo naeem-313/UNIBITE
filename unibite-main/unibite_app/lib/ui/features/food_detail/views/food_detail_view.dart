@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../domain/models/food_item.dart';
 import '../../../core/format.dart';
 import '../../../core/layout/unibite_layout.dart';
+import '../../../core/settings/app_settings_view_model.dart';
 import '../../../core/widgets/food_image.dart';
 import '../../../core/widgets/unibite_back_button.dart';
 import '../../../core/widgets/unibite_bottom_nav.dart';
@@ -20,7 +22,7 @@ class FoodDetailView extends StatefulWidget {
 }
 
 class _FoodDetailViewState extends State<FoodDetailView> {
-  bool _favorite = true;
+  bool _localFavorite = true;
 
   Future<void> _openMap() async {
     final loc = widget.item.vendor.location;
@@ -42,23 +44,27 @@ class _FoodDetailViewState extends State<FoodDetailView> {
 
   Widget _body(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : Colors.black;
     final item = widget.item;
+    final settings = context.watch<AppSettingsViewModel?>();
+    final isFav = settings != null
+        ? settings.isFavourite(item.id)
+        : _localFavorite;
 
     return Stack(
       children: [
-        // Screen background gradient matching mockups (cream at top, warm orange at bottom)
+        // Cream-to-warm-orange bottom gradient matching FOOD 1.png / FOOD 2.png
         Positioned.fill(
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  unibiteBg,
-                  unibiteBg,
-                  Color(0xFFFF9D14), // unibiteOrange
-                ],
-                stops: [0.0, 0.45, 1.0],
+                colors: isDark
+                    ? [unibiteDarkBg, unibiteDarkBg, const Color(0xFF5A3714)]
+                    : [unibiteBg, unibiteBg, unibiteOrange],
+                stops: const [0.0, 0.72, 1.0],
               ),
             ),
           ),
@@ -73,32 +79,20 @@ class _FoodDetailViewState extends State<FoodDetailView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Top section: large food image with buttons overlaid
+                // Large food hero image with back button overlaid
                 SizedBox(
-                  height: scale(360),
+                  height: scale(350),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       FoodImage(asset: item.imageAsset),
                       Positioned(
                         top: scale(45),
-                        left: scale(25),
+                        left: scale(22),
                         child: UnibiteBackButton(
                           onTap: () => context.canPop()
                               ? context.pop()
                               : context.go('/home'),
-                        ),
-                      ),
-                      Positioned(
-                        top: scale(45),
-                        right: scale(25),
-                        child: GestureDetector(
-                          onTap: _openMap,
-                          child: Icon(
-                            Icons.map_outlined,
-                            size: scale(32),
-                            color: Colors.black,
-                          ),
                         ),
                       ),
                     ],
@@ -106,14 +100,15 @@ class _FoodDetailViewState extends State<FoodDetailView> {
                 ),
                 // Content area
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: scale(25),
-                    vertical: scale(20),
+                  padding: EdgeInsets.fromLTRB(
+                    scale(22),
+                    scale(20),
+                    scale(22),
+                    scale(100),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title, Price on left, Favorite heart toggle on right
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -122,111 +117,144 @@ class _FoodDetailViewState extends State<FoodDetailView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  item.name.toUpperCase(),
-                                  style: GoogleFonts.archivoBlack(
-                                    fontSize: scale(28),
-                                    letterSpacing: -1.0,
-                                    height: 1.1,
-                                    color: Colors.black,
+                                  item.name,
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: scale(26),
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.5,
+                                    height: 1.12,
+                                    color: textColor,
                                   ),
                                 ),
-                                SizedBox(height: scale(8)),
+                                SizedBox(height: scale(6)),
                                 Text(
                                   formatRm(item.price),
-                                  style: GoogleFonts.archivoBlack(
-                                    fontSize: scale(22),
-                                    color: const Color(0xFFFF9D14),
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: scale(21),
+                                    fontWeight: FontWeight.w900,
+                                    color: unibiteOrange,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          SizedBox(width: scale(16)),
+                          SizedBox(width: scale(12)),
                           GestureDetector(
-                            onTap: () => setState(() => _favorite = !_favorite),
-                            child: Icon(
-                              _favorite
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              color: const Color(
-                                0xFFE53935,
-                              ), // Solid red favorite heart
-                              size: scale(32),
+                            onTap: () {
+                              if (settings != null) {
+                                settings.toggleFavourite(item.id);
+                              } else {
+                                setState(
+                                  () => _localFavorite = !_localFavorite,
+                                );
+                              }
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.only(top: scale(6)),
+                              child: Icon(
+                                isFav ? Icons.favorite : Icons.favorite_border,
+                                color: const Color(0xFFE53935),
+                                size: scale(32),
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      // Description
                       if (item.description != null &&
                           item.description!.isNotEmpty) ...[
-                        SizedBox(height: scale(18)),
+                        SizedBox(height: scale(12)),
                         Text(
                           item.description!,
-                          style: GoogleFonts.inter(
-                            fontSize: scale(16),
-                            fontWeight: FontWeight.w600,
+                          style: GoogleFonts.montserrat(
+                            fontSize: scale(15),
+                            fontWeight: FontWeight.w500,
                             height: 1.45,
-                            color: Colors.black,
+                            color: textColor.withValues(alpha: 0.9),
                           ),
                         ),
                       ],
-                      SizedBox(height: scale(36)),
+                      SizedBox(height: scale(34)),
                       // Vendor name
                       Text(
-                        item.vendor.name.toUpperCase(),
-                        style: GoogleFonts.archivoBlack(
-                          fontSize: scale(22),
-                          color: Colors.black,
+                        item.vendor.name,
+                        style: GoogleFonts.montserrat(
+                          fontSize: scale(21),
+                          fontWeight: FontWeight.w800,
+                          color: textColor,
                         ),
                       ),
                       SizedBox(height: scale(12)),
-                      // Distance row
+                      // Distance on left, Rating on right
                       Row(
                         children: [
                           Text(
                             formatDistance(item.distanceMeters),
-                            style: GoogleFonts.archivoBlack(
-                              fontSize: scale(18),
-                              color: Colors.black,
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(17),
+                              fontWeight: FontWeight.w900,
+                              color: textColor,
                             ),
                           ),
                           SizedBox(width: scale(8)),
                           Icon(
                             Icons.location_on,
                             size: scale(22),
-                            color: Colors.black,
+                            color: textColor,
                           ),
-                        ],
-                      ),
-                      SizedBox(height: scale(12)),
-                      // Rating row
-                      Row(
-                        children: [
+                          const Spacer(),
                           Text(
                             'Rating',
-                            style: GoogleFonts.inter(
-                              fontSize: scale(16),
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(14.5),
                               fontWeight: FontWeight.w800,
-                              color: Colors.black,
+                              color: textColor,
                             ),
                           ),
-                          SizedBox(width: scale(12)),
+                          SizedBox(width: scale(10)),
                           Icon(
                             Icons.star,
                             size: scale(22),
-                            color: const Color(0xFFFFB300), // Gold/amber star
+                            color: const Color(0xFFFFB300),
                           ),
                           SizedBox(width: scale(6)),
                           Text(
                             item.rating.toStringAsFixed(1),
-                            style: GoogleFonts.archivoBlack(
-                              fontSize: scale(18),
-                              color: Colors.black,
+                            style: GoogleFonts.montserrat(
+                              fontSize: scale(17),
+                              fontWeight: FontWeight.w900,
+                              color: textColor,
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(height: scale(110)),
+                      SizedBox(height: scale(38)),
+                      // Blue "See Location" CTA pill button
+                      Center(
+                        child: SizedBox(
+                          width: scale(330),
+                          height: scale(52),
+                          child: Material(
+                            color: unibiteBlue,
+                            borderRadius: BorderRadius.circular(50),
+                            elevation: 4,
+                            shadowColor: Colors.black.withValues(alpha: 0.25),
+                            child: InkWell(
+                              onTap: _openMap,
+                              borderRadius: BorderRadius.circular(50),
+                              child: Center(
+                                child: Text(
+                                  'See Location',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: scale(19),
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -234,7 +262,6 @@ class _FoodDetailViewState extends State<FoodDetailView> {
             ),
           ),
         ),
-        // Positioned bottom nav
         Positioned(
           left: 0,
           right: 0,

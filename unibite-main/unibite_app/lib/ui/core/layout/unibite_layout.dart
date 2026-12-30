@@ -8,6 +8,7 @@ const unibiteRed = Color(0xFFDA2606);
 const unibiteDealRed = Color(0xFFD70000);
 const unibiteSoftPink = Color(0xFFFAE2E2);
 const unibiteNavGray = Color(0xFFD9D9D9);
+const unibiteDarkBg = Color(0xFF211711);
 const unibiteDesignWidth = 440.0;
 
 class UnibiteLayoutScope {

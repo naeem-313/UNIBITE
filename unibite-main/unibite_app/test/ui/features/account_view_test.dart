@@ -23,8 +23,10 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
-    expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.text('Account'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Dark / Light Mode'), findsOneWidget);
+    expect(find.text('Languages'), findsOneWidget);
     expect(find.text('How It works'), findsOneWidget);
     expect(find.text('Logout'), findsOneWidget);
   });

@@ -15,7 +15,7 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
-    expect(find.text('CONTACT US'), findsOneWidget);
+    expect(find.text('Contact Us'), findsOneWidget);
     expect(find.text('Support Information'), findsOneWidget);
 
     await tester.scrollUntilVisible(

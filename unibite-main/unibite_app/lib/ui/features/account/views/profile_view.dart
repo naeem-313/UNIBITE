@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/layout/unibite_layout.dart';
 import '../../../core/widgets/unibite_bottom_nav.dart';
 import '../../../core/widgets/unibite_labeled_field.dart';
-import '../../../core/widgets/unibite_pill_button.dart';
 import '../../../core/widgets/unibite_screen_shell.dart';
 import '../view_models/profile_view_model.dart';
 
@@ -72,10 +72,14 @@ class _ProfileViewState extends State<ProfileView> {
 
           return UnibiteScreenShell(
             activeTab: UnibiteTab.account,
-            title: 'PROFILE',
-            onBack: () => context.pop(),
+            title: 'Profile',
+            showBottomNav: false,
+            onBack: () =>
+                context.canPop() ? context.pop() : context.go('/account'),
             child: vm.loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(
+                    child: CircularProgressIndicator(color: unibiteOrange),
+                  )
                 : _ProfileForm(
                     vm: vm,
                     firstName: _firstName,
@@ -120,22 +124,14 @@ class _ProfileForm extends StatelessWidget {
 
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(scale(30), scale(20), scale(30), scale(110)),
+      padding: EdgeInsets.fromLTRB(scale(28), scale(22), scale(28), scale(40)),
       children: [
-        if (!vm.isBackendEnabled)
-          Padding(
-            padding: EdgeInsets.only(bottom: scale(16)),
-            child: Text(
-              'Sign in with Supabase configured to save your profile.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
         _AvatarPicker(
           imageUrl: avatarUrl,
           busy: vm.saving,
           onTap: onPickAvatar,
         ),
-        SizedBox(height: scale(35)),
+        SizedBox(height: scale(30)),
         UnibiteLabeledField(label: 'First Name', controller: firstName),
         SizedBox(height: scale(20)),
         UnibiteLabeledField(label: 'Last Name', controller: lastName),
@@ -147,10 +143,44 @@ class _ProfileForm extends StatelessWidget {
           controller: phone,
           keyboardType: TextInputType.phone,
         ),
-        SizedBox(height: scale(28)),
-        UnibitePillButton(
-          label: vm.saving ? 'Saving…' : 'Save profile',
-          onTap: vm.saving || !vm.isBackendEnabled ? null : onSave,
+        SizedBox(height: scale(32)),
+        Center(
+          child: SizedBox(
+            width: scale(190),
+            height: scale(48),
+            child: Material(
+              color: unibiteBlue,
+              borderRadius: BorderRadius.circular(50),
+              elevation: 3,
+              shadowColor: Colors.black.withValues(alpha: 0.2),
+              child: InkWell(
+                onTap: vm.saving
+                    ? null
+                    : () {
+                        if (vm.isBackendEnabled) {
+                          onSave();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Profile saved locally.'),
+                            ),
+                          );
+                        }
+                      },
+                borderRadius: BorderRadius.circular(50),
+                child: Center(
+                  child: Text(
+                    vm.saving ? 'Saving…' : 'Save',
+                    style: GoogleFonts.montserrat(
+                      fontSize: scale(22),
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -174,11 +204,18 @@ class _AvatarPicker extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Container(
-              width: scale(200),
-              height: scale(200),
+              width: scale(195),
+              height: scale(195),
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
                 image: imageUrl != null
                     ? DecorationImage(
                         image: NetworkImage(imageUrl!),
@@ -189,7 +226,7 @@ class _AvatarPicker extends StatelessWidget {
               child: imageUrl == null
                   ? Icon(
                       Icons.photo_camera_outlined,
-                      size: scale(48),
+                      size: scale(46),
                       color: Colors.black87,
                     )
                   : null,

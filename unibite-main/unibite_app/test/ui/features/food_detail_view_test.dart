@@ -49,7 +49,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Title and Price are displayed
-      expect(find.text('NASI KUKUS AYAM BEREMPAH'), findsOneWidget);
+      expect(find.text('Nasi Kukus Ayam Berempah'), findsOneWidget);
       expect(find.text('RM 9.00'), findsOneWidget);
 
       // Verify Description is displayed
@@ -61,10 +61,11 @@ void main() {
       );
 
       // Verify Vendor Details (Name, Distance, Rating) are displayed
-      expect(find.text('NASI KUKUS'), findsOneWidget);
+      expect(find.text('Nasi Kukus'), findsOneWidget);
       expect(find.text('1KM'), findsOneWidget);
       expect(find.text('Rating'), findsOneWidget);
       expect(find.text('4.5'), findsOneWidget);
+      expect(find.text('See Location'), findsOneWidget);
 
       // Verify Favorite toggle heart icon changes state (detail button + bottom nav)
       expect(find.byIcon(Icons.favorite), findsOneWidget);

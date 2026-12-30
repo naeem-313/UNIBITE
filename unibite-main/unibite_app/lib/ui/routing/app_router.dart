@@ -9,10 +9,12 @@ import '../../domain/models/price_band.dart';
 import '../features/account/views/account_view.dart';
 import '../features/account/views/contact_us_view.dart';
 import '../features/account/views/how_it_works_view.dart';
-import '../features/account/views/terms_view.dart';
 import '../features/account/views/profile_view.dart';
-import '../features/discover/views/favourites_view.dart';
+import '../features/account/views/terms_view.dart';
+import '../features/auth/view_models/auth_view_model.dart';
+import '../features/auth/views/sign_up_view.dart';
 import '../features/discover/views/category_view.dart';
+import '../features/discover/views/favourites_view.dart';
 import '../features/discover/views/hot_deals_view.dart';
 import '../features/discover/views/moments_view.dart';
 import '../features/discover/views/new_moment_view.dart';
@@ -24,8 +26,6 @@ import '../features/filter/views/filter_budget_view.dart';
 import '../features/food_detail/views/food_detail_view.dart';
 import '../features/home/view_models/home_view_model.dart';
 import '../features/home/views/home_view.dart';
-import '../features/auth/view_models/auth_view_model.dart';
-import '../features/auth/views/sign_up_view.dart';
 import '../features/login/views/login_view.dart';
 import '../features/main_menu/view_models/main_menu_view_model.dart';
 import '../features/main_menu/views/main_menu_view.dart';
@@ -82,7 +82,9 @@ GoRouter buildRouter(AuthViewModel auth) {
       ),
       GoRoute(
         path: '/filter',
-        builder: (context, _) => const FilterBudgetView(),
+        builder: (context, state) => FilterBudgetView(
+          initialBand: bandFromQuery(state.uri.queryParameters['band']),
+        ),
       ),
       GoRoute(
         path: '/budget_meals',

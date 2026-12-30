@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import '../layout/unibite_layout.dart';
 
 class UnibiteHeaderBackground extends StatelessWidget {
-  const UnibiteHeaderBackground({super.key, this.height = 280});
+  const UnibiteHeaderBackground({super.key, this.height = 260});
 
   final double height;
 
   @override
   Widget build(BuildContext context) {
     final scale = UnibiteLayoutScope.of(context).scale;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final endColor = isDark ? unibiteDarkBg : unibiteBg;
+
     return Positioned(
       left: scale(-88),
       top: scale(-100),
@@ -20,11 +23,11 @@ class UnibiteHeaderBackground extends StatelessWidget {
           borderRadius: BorderRadius.all(
             Radius.elliptical(scale(309), scale(height / 2)),
           ),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [unibiteOrange, unibiteBg],
-            stops: [0.4, 1.0],
+            colors: [unibiteOrange, endColor],
+            stops: const [0.35, 1.0],
           ),
         ),
       ),
