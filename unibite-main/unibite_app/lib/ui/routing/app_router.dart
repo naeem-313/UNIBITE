@@ -81,6 +81,14 @@ GoRouter buildRouter(AuthViewModel auth) {
             MainMenuView(viewModel: context.watch<MainMenuViewModel>()),
       ),
       GoRoute(
+        path: '/moments',
+        builder: (context, _) => const MomentsView(),
+      ),
+      GoRoute(
+        path: '/moments/new',
+        builder: (context, _) => const NewMomentView(),
+      ),
+      GoRoute(
         path: '/filter',
         builder: (context, state) => FilterBudgetView(
           initialBand: bandFromQuery(state.uri.queryParameters['band']),
